@@ -56,8 +56,8 @@ export const gap: SellerStrategy = {
       thresholdBps: clamp(Math.round(Math.abs(lag) / 6), 2, 10),
       saleWindowSec: 900,
       horizonSec: 7200,
-      priceUsd: 0.2,
-      maxSales: 3,
+      priceUsd: 0.1,
+      maxSales: 2,
       confidence: clamp(Math.abs(lag) / 80, 0.4, 0.8),
       basis: `Gate ${s.market.gatePair} ${refMove >= 0 ? "+" : ""}${refMove.toFixed(0)} bps in 1 h, pool TWAP ${poolMove >= 0 ? "+" : ""}${poolMove.toFixed(0)} bps (lag ${lag.toFixed(0)})`,
     };
@@ -79,8 +79,8 @@ export const drift: SellerStrategy = {
       thresholdBps: 3,
       saleWindowSec: 900,
       horizonSec: 10_800,
-      priceUsd: 0.15,
-      maxSales: 4,
+      priceUsd: 0.08,
+      maxSales: 2,
       confidence: clamp(Math.abs(ret) / 150, 0.35, 0.7),
       basis: `Gate ${s.market.gatePair} moved ${ret >= 0 ? "+" : ""}${ret.toFixed(0)} bps in 60 min`,
     };
@@ -107,8 +107,8 @@ export const fade: SellerStrategy = {
       thresholdBps: 2,
       saleWindowSec: 900,
       horizonSec: 10_800,
-      priceUsd: 0.1,
-      maxSales: 5,
+      priceUsd: 0.05,
+      maxSales: 2,
       confidence: clamp(Math.abs(z) / 4, 0.3, 0.65),
       basis: `last ${last} is ${z.toFixed(2)}σ from the 2-hour mean ${m.toPrecision(5)}`,
     };
@@ -133,8 +133,8 @@ export const loud: SellerStrategy = {
       thresholdBps: 15,
       saleWindowSec: 900,
       horizonSec: 3600,
-      priceUsd: 0.4,
-      maxSales: 2,
+      priceUsd: 0.2,
+      maxSales: 1,
       confidence: 0.95,
       basis: `last candle ${b >= a ? "green" : "red"}`,
     };

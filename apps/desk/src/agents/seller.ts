@@ -188,8 +188,8 @@ export class SellerAgent {
         thresholdBps: this.key === "loud" ? 15 : 2,
         saleWindowSec: 900,
         horizonSec: this.key === "loud" ? 3600 : 7200,
-        priceUsd: this.key === "loud" ? 0.4 : 0.1,
-        maxSales: 2,
+        priceUsd: this.key === "loud" ? 0.1 : 0.05,
+        maxSales: 1,
         confidence: this.key === "loud" ? 0.95 : 0.3,
         basis: "asked for a call with no strong signal: sealed a 15-minute-drift view",
       };
