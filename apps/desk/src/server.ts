@@ -14,6 +14,7 @@ import type { TraderAgent } from "./agents/trader.ts";
 import type { Keeper } from "./keeper.ts";
 import { chat } from "./chat.ts";
 import { chainHealth, type ChainHealth } from "./lib/health.ts";
+import { recentSwaps, type PoolSwaps } from "./lib/swaps.ts";
 
 const OUTCOME = ["open", "right", "wrong", "void"] as const;
 
@@ -201,6 +202,12 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
     res.json(health);
   });
 
+  let swaps: { at: number; pools: PoolSwaps[] } | undefined;
+  app.get("/api/swaps", async (_req, res) => {
+    if (!swaps || Date.now() - swaps.at > 60_000) swaps = { at: Date.now(), pools: await recentSwaps("https://hsk.blockscout.com", ctx.pub) };
+    res.json(swaps);
+  });
+
   app.get("/api/signals/:id", (req, res) => {
     const s = ctx.db.prepare("SELECT * FROM signals WHERE id = ?").get(Number(req.params.id)) as SignalRow | undefined;
     if (!s) return void res.status(404).json({ error: "not found" });
@@ -240,7 +247,9 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
     const want = typeof req.body?.seller === "string" ? req.body.seller : undefined;
     const pool = sellers.filter((s) => (!want || s.key === want) && s.freeMarkets(true).length > 0);
     if (!pool.length) {
-      const next = ctx.db.prepare("SELECT MIN(resolve_at) AS t FROM signals WHERE outcome = 0").get() as { t: number | null };
+      const next = (want
+        ? ctx.db.prepare("SELECT MIN(resolve_at) AS t FROM signals WHERE outcome = 0 AND seller = ?").get(want)
+        : ctx.db.prepare("SELECT MIN(resolve_at) AS t FROM signals WHERE outcome = 0").get()) as { t: number | null };
       return void res.status(409).json({ error: want ? `${want} already has a call open` : "every seller has a call open right now", nextFreeAt: next.t });
     }
     if (!askLimit(req.ip ?? "?")) return void res.status(429).json({ error: "demo limit reached for this hour" });
