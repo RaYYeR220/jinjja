@@ -1,0 +1,27 @@
+{
+  "name": "@jinjja/desk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "dev": "tsx watch src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@a2a-js/sdk": "1.3.0",
+    "@jinjja/hsp": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "express": "5.1.0",
+    "viem": "2.57.13",
+    "zod": "^3.25.0",
+    "@jinjja/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.0.5"
+  }
+}

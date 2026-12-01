@@ -1,0 +1,12 @@
+{
+  "name": "@jinjja/sdk",
+  "version": "0.1.0",
+  "description": "Commit hashes, EIP-712 receipts and typed reads for the Jinjja book and vault on HSK Chain.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json", "test": "vitest run" },
+  "dependencies": { "viem": "2.57.13" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "5.9.3", "vitest": "5.0.5" }
+}
