@@ -2,7 +2,9 @@
 
 import { short, usd } from "@/lib/format";
 import type { Sale, Signal } from "@/lib/types";
+import { useDeskNow } from "@/lib/useDesk";
 import { SlashButton } from "./Actions";
+import { Countdown } from "./Countdown";
 import { TxLink } from "./Links";
 import { Pill } from "./Verdict";
 
@@ -18,6 +20,9 @@ export function saleStatus(s: Signal, x: Sale): { label: string; tone: "ok" | "d
 }
 
 export function SaleRows({ s, compact }: { s: Signal; compact?: boolean }) {
+  const now = useDeskNow();
+  const deadline = s.refundDeadline;
+  const slashOpen = deadline !== null && now !== null && now > deadline;
   if (!s.sales.length) return <p className="faint small">No sales.</p>;
   return (
     <ul className="sales">
@@ -53,10 +58,20 @@ export function SaleRows({ s, compact }: { s: Signal; compact?: boolean }) {
                 </span>
               )}
             </div>
-            {st.slashable && (
-              <div className="sale-action">
-                <SlashButton signalId={s.id} saleIndex={x.saleIndex as number} />
-                <span className="faint small">Opens once the 30-minute refund deadline has passed; before that the book refuses.</span>
+            {st.slashable && deadline !== null && (
+              <div className="sale-action small">
+                {slashOpen ? (
+                  <>
+                    <SlashButton signalId={s.id} saleIndex={x.saleIndex as number} />
+                    <span className="faint">No refund by the deadline: anyone may slash, and the bond pays the buyer 125% of the price.</span>
+                  </>
+                ) : (
+                  <span>
+                    <span className="faint">refund due within </span>
+                    <Countdown to={deadline} />
+                    <span className="faint"> · after that anyone can slash the bond</span>
+                  </span>
+                )}
               </div>
             )}
           </li>

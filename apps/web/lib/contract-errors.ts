@@ -38,8 +38,18 @@ const ERRORS: Record<string, [name: string, meaning?: string]> = {
   "0x1f2a2005": ["ZeroAmount()"],
 };
 
-/** Turn viem's "reverted with the following signature: 0x…" text into `Name(): meaning`. */
+const BY_NAME = new Map(Object.values(ERRORS).map(([name, meaning]) => [name.slice(0, name.indexOf("(")), meaning]));
+
+/**
+ * The desk sends decoded errors (`"slash: RefundWindowOpen()"`): keep its text and add what the rule
+ * means. Older desks send viem's raw "reverted with the following signature: 0x…": decode that here.
+ */
 export function explainRevert(msg: string): string {
+  const named = /\b([A-Z][A-Za-z]+)\([^)]*\)/.exec(msg);
+  if (named && !/signature/.test(msg)) {
+    const meaning = BY_NAME.get(named[1]!);
+    return meaning && !msg.includes(meaning) ? `${msg}: ${meaning}` : msg;
+  }
   const m = /(?:signature:?\s*"?)(0x[0-9a-fA-F]{8})\b/.exec(msg);
   if (!m) return msg;
   const e = ERRORS[m[1]!.toLowerCase()];

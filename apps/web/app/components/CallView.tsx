@@ -160,6 +160,20 @@ export function CallView({ id }: { id: number }) {
                   )}
                 </dd>
               </div>
+              {s.refundDeadline !== null && (
+                <div>
+                  <dt>refunds due by</dt>
+                  <dd className="mono">
+                    {unix(s.refundDeadline)}
+                    {now !== null && now < s.refundDeadline && (
+                      <span className="faint">
+                        {" "}
+                        (<Countdown to={s.refundDeadline} />)
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              )}
             </dl>
           )}
           <h3 className="sub-title">Transactions on HSK Chain</h3>

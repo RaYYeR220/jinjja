@@ -31,6 +31,10 @@ export interface Signal {
   saleEnd: number;
   resolveAt: number;
   onSale: boolean;
+  /** unix s; set at resolution for wrong calls: refunds are due before it, slashing opens after it */
+  refundDeadline: number | null;
+  /** unix s while the call is held for the visitor who asked for it */
+  reservedUntil: number | null;
   direction: 1 | -1 | null;
   outcome: Outcome;
   startTick: number | null;
@@ -137,6 +141,8 @@ export interface VaultState {
 }
 
 export interface DeskState {
+  /** unix s, the desk (chain) clock */
+  serverTime?: number;
   chainId: number;
   book: string;
   vault: string | null;

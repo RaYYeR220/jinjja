@@ -28,6 +28,7 @@ export const bookAbi = parseAbi([
   "function getSale(uint256 signalId, uint256 saleIndex) view returns (Sale)",
   "function freeBond(uint256 sellerId) view returns (uint256)",
   "function isOpen(uint256 signalId) view returns (bool)",
+  "function openSignal(uint256 sellerId, uint8 marketId) view returns (uint256)",
   "function attestor() view returns (address)",
   "function bondToken() view returns (address)",
   "event Committed(uint256 indexed signalId, uint256 indexed sellerId, uint8 indexed marketId, bytes32 commitHash, uint64 saleEnd, uint64 resolveAt, uint16 thresholdBps, uint96 price, uint16 maxSales)",
@@ -205,6 +206,15 @@ export class BookClient {
     const id = await this.sellerId(operator);
     if (id === 0n) return 0n;
     return this.ctx.pub.readContract({ address: this.address, abi: bookAbi, functionName: "freeBond", args: [id] });
+  }
+
+  /** True when the book itself holds no open call for this seller on this market. */
+  async slotFree(operator: Address, marketId: number): Promise<boolean> {
+    const id = await this.sellerId(operator);
+    if (id === 0n) return false;
+    const open = await this.ctx.pub.readContract({ address: this.address, abi: bookAbi, functionName: "openSignal", args: [id, marketId] });
+    if (open === 0n) return true;
+    return !(await this.ctx.pub.readContract({ address: this.address, abi: bookAbi, functionName: "isOpen", args: [open] }));
   }
 
   async signal(signalId: number): Promise<SignalView> {

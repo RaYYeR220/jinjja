@@ -21,6 +21,8 @@ interface Stage {
 }
 
 const SETTLED = ["payment-safe", "payment-finalized"];
+/** For a visitor run only these refuse the purchase; every other policy check is a warning to the human approving. */
+const HARD_CHECKS = ["window", "once"];
 const step = <K extends RunStep["kind"]>(run: Run | null, k: K) => run?.steps.filter((s): s is Extract<RunStep, { kind: K }> => s.kind === k) ?? [];
 const eqAddr = (a?: unknown, b?: unknown) => typeof a === "string" && typeof b === "string" && a.toLowerCase() === b.toLowerCase();
 
@@ -188,13 +190,13 @@ function Approve({ label, sending, onApprove, onDecline }: { label: string; send
   );
 }
 
-function Checks({ items }: { items: { ok: boolean | null; label: string; detail: ReactNode }[] }) {
+function Checks({ items }: { items: { ok: boolean | null; label: string; detail: ReactNode; warn?: boolean }[] }) {
   return (
     <ul className="checks">
       {items.map((c) => (
-        <li key={c.label} className={c.ok === null ? "" : c.ok ? "is-ok" : "is-bad"}>
-          <span className="check-mark mono" aria-label={c.ok === null ? "shown" : c.ok ? "pass" : "fail"}>
-            {c.ok === null ? "·" : c.ok ? "✓" : "✗"}
+        <li key={c.label} className={c.ok === null ? "" : c.ok ? "is-ok" : c.warn ? "is-warn" : "is-bad"}>
+          <span className="check-mark mono" aria-label={c.ok === null ? "shown" : c.ok ? "pass" : c.warn ? "warning" : "fail"}>
+            {c.ok === null ? "·" : c.ok ? "✓" : c.warn ? "!" : "✗"}
           </span>
           <span className="check-label">{c.label}</span>
           <span className="check-detail">{c.detail}</span>
@@ -268,7 +270,12 @@ function buildStages(signal: Signal, state: DeskState, run: Run | null, decision
       state: "pending",
       body: decision ? (
         <>
-          <Checks items={decision.checks.map((c) => ({ ok: c.ok, label: c.id, detail: c.detail }))} />
+          <Checks items={decision.checks.map((c) => ({ ok: c.ok, label: c.id, detail: c.detail, warn: !c.ok && !HARD_CHECKS.includes(c.id) }))} />
+          {decision.action === "buy" && decision.checks.some((c) => !c.ok && !HARD_CHECKS.includes(c.id)) && (
+            <p className="small tone-warn">
+              The trader&apos;s own policy would skip this call on {decision.checks.filter((c) => !c.ok && !HARD_CHECKS.includes(c.id)).map((c) => c.id).join(", ")}. You are the human approving, so it goes ahead with these as warnings.
+            </p>
+          )}
           {decision.action !== "buy" && <p className="faint small">{decision.note}</p>}
         </>
       ) : undefined,

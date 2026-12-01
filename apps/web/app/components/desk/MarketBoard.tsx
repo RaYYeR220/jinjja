@@ -4,11 +4,12 @@ import Link from "next/link";
 import { bondLockedUsd } from "@/lib/edge";
 import { humanDuration, short, usd } from "@/lib/format";
 import type { Check, DeskState, Signal } from "@/lib/types";
+import { useDeskNow } from "@/lib/useDesk";
 import { Countdown } from "../Countdown";
 import { TxLink } from "../Links";
 import { SellerRecordLine } from "../SellerRecord";
 
-export function MarketBoard({ state, activeId, onBuy }: { state: DeskState | null; activeId: number | null; onBuy: (s: Signal) => void }) {
+export function MarketBoard({ state, activeId, askedIds, onBuy }: { state: DeskState | null; activeId: number | null; askedIds: number[]; onBuy: (s: Signal) => void }) {
   const onSale = state ? state.signals.filter((s) => s.outcome === "open" && s.onSale) : [];
   return (
     <section className="panel" aria-labelledby="board-title">
@@ -25,7 +26,7 @@ export function MarketBoard({ state, activeId, onBuy }: { state: DeskState | nul
       ) : (
         <ul className="board">
           {onSale.map((s) => (
-            <CallCard key={s.id} s={s} state={state} busy={activeId !== null} active={activeId === s.id} onBuy={() => onBuy(s)} />
+            <CallCard key={s.id} s={s} state={state} busy={activeId !== null} active={activeId === s.id} mine={askedIds.includes(s.id)} onBuy={() => onBuy(s)} />
           ))}
         </ul>
       )}
@@ -46,11 +47,17 @@ function traderDecision(state: DeskState, id: number): { bought: boolean; failed
   return { bought: d.action === "buy", failed };
 }
 
-function CallCard({ s, state, busy, active, onBuy }: { s: Signal; state: DeskState; busy: boolean; active: boolean; onBuy: () => void }) {
+function CallCard({ s, state, busy, active, mine, onBuy }: { s: Signal; state: DeskState; busy: boolean; active: boolean; mine: boolean; onBuy: () => void }) {
+  const now = useDeskNow();
   const seller = state.sellers.find((x) => x.key === s.seller);
   const sold = s.sales.length;
   const soldOut = sold >= s.maxSales;
   const d = active ? null : traderDecision(state, s.id);
+  const reserved = s.reservedUntil !== null && (now === null || now < s.reservedUntil) && !d?.bought;
+  const heldForOther = reserved && !mine;
+  // The desk's own trader only buys in the second half of a sale window; the first half is for visitors.
+  const visitorsUntil = s.committedAt + (s.saleEnd - s.committedAt) / 2;
+  const visitorsFirst = !reserved && !d && now !== null && now < visitorsUntil;
   return (
     <li className={`card call ${active ? "is-active" : ""}`}>
       <div className="call-head">
@@ -100,9 +107,28 @@ function CallCard({ s, state, busy, active, onBuy }: { s: Signal; state: DeskSta
       <div className="call-seal">
         <span className="faint small">seal</span> <span className="mono small" title={s.commitHash}>{short(s.commitHash, 10, 8)}</span> <TxLink tx={s.tx.commit} label="commit tx" />
       </div>
-      {d && !d.bought && d.failed.length > 0 && <p className="faint small">The trader&apos;s policy skipped it: {d.failed.join("; ")}.</p>}
-      <button type="button" className="btn btn-primary btn-block" onClick={onBuy} disabled={busy || soldOut || !!d?.bought}>
-        {soldOut ? "Sold out" : active ? "Buying…" : d?.bought ? "The desk's trader holds this call" : `Buy this call · ${usd(s.priceUsd)}`}
+      {reserved && (
+        <p className="small call-note">
+          <span className="pill pill-accent">{mine ? "reserved for you" : "reserved for the visitor who asked"}</span> <span className="faint">until the sale ends in </span>
+          <Countdown to={s.reservedUntil as number} />
+        </p>
+      )}
+      {visitorsFirst && (
+        <p className="small call-note faint">
+          Visitors first: the desk&apos;s trader may buy it after <Countdown to={visitorsUntil} />
+        </p>
+      )}
+      {d && !d.bought && d.failed.length > 0 && <p className="faint small">The desk&apos;s trader skipped it: {d.failed.join("; ")}.</p>}
+      <button type="button" className="btn btn-ghost btn-block btn-buy" onClick={onBuy} disabled={busy || soldOut || !!d?.bought || heldForOther}>
+        {soldOut
+          ? "Sold out"
+          : active
+            ? "Buying…"
+            : d?.bought
+              ? "The desk's trader holds this call"
+              : heldForOther
+                ? "Reserved for the visitor who asked"
+                : `Buy this call · ${usd(s.priceUsd)}`}
       </button>
     </li>
   );

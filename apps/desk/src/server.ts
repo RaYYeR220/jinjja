@@ -202,10 +202,20 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
     res.json(health);
   });
 
+  // Swaps are refreshed in the background so the landing never waits on the explorer.
   let swaps: { at: number; pools: PoolSwaps[] } | undefined;
+  const refreshSwaps = async () => {
+    try {
+      swaps = { at: Date.now(), pools: await recentSwaps("https://hsk.blockscout.com", ctx.pub) };
+    } catch {
+      /* keep the last good copy */
+    }
+  };
+  void refreshSwaps();
+  setInterval(() => void refreshSwaps(), 45_000).unref();
   app.get("/api/swaps", async (_req, res) => {
-    if (!swaps || Date.now() - swaps.at > 60_000) swaps = { at: Date.now(), pools: await recentSwaps("https://hsk.blockscout.com", ctx.pub) };
-    res.json(swaps);
+    if (!swaps) await refreshSwaps();
+    res.json(swaps ?? { at: Date.now(), pools: [] });
   });
 
   app.get("/api/signals/:id", (req, res) => {

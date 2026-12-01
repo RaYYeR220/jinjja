@@ -10,14 +10,14 @@ import { ProofLinks } from "./components/landing/ProofLinks";
 export default function Landing() {
   const r = replaySummary();
   return (
-    <>
-      <Hero proof={{ hours: r.hours, calls: r.calls, tipRoomUsd: r.tipRoomUsd, jinjjaUsd: r.jinjjaUsd }} />
+    <div className="landing">
+      <Hero />
       <HowItWorks />
       <ReplayResult r={r} />
       <LiveBook />
       <SellersGrid />
       <ForAgents />
       <ProofLinks />
-    </>
+    </div>
   );
 }

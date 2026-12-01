@@ -13,11 +13,13 @@ const LINKS = [
 export function Nav() {
   const path = usePathname();
   const { live, state } = useDesk();
+  // The landing's hero carries its own nav.
+  if (path === "/") return null;
   return (
     <header className="nav">
       <div className="nav-inner">
         <Link href="/" className="wordmark" aria-label="Jinjja home">
-          Jinjja<span className="wordmark-ko">진짜</span>
+          Jinjja <span className="wordmark-ko" lang="ko">진짜</span>
         </Link>
         <nav className="nav-links" aria-label="Main">
           {LINKS.map((l) => (

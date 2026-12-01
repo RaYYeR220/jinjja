@@ -8,7 +8,7 @@ export interface PoolSwaps {
   pool: string;
   tvlUsd?: number;
   priceUsdt: number;
-  swaps: { usdt: number; side: "buy" | "sell"; tick: number; time: number; tx: string }[];
+  swaps: { usdt: number; side: "buy" | "sell"; tick: number; time: number; iso: string; tx: string }[];
 }
 
 interface BlockscoutLog {
@@ -41,11 +41,13 @@ export async function recentSwaps(explorer = "https://hsk.blockscout.com", clien
         .map((l) => {
           const p = Object.fromEntries((l.decoded?.parameters ?? []).map((x) => [x.name, x.value]));
           const amount1 = BigInt(p.amount1 ?? "0");
+          const time = newestTime - (newest! - l.block_number) * 2;
           return {
             usdt: Math.abs(Number(amount1)) / 1e6,
             side: (amount1 > 0n ? "buy" : "sell") as "buy" | "sell",
             tick: Number(p.tick ?? 0),
-            time: newestTime - (newest! - l.block_number) * 2,
+            time,
+            iso: new Date(time * 1000).toISOString(),
             tx: l.transaction_hash,
           };
         })

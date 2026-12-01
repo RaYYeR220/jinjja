@@ -25,7 +25,8 @@ body {
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--hairline-strong);
+  text-decoration-color: var(--hair-2);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: text-decoration-color var(--dur) var(--ease);
 }
@@ -35,8 +36,8 @@ a:hover {
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 h1,
@@ -51,7 +52,7 @@ h2,
 h3 {
   font-family: var(--font-display);
   letter-spacing: var(--tracking-display);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 button {
@@ -70,8 +71,8 @@ main {
 
 .mono {
   font-family: var(--font-mono);
-  font-feature-settings: "tnum" 1;
-  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 .muted {
   color: var(--muted);
@@ -107,7 +108,8 @@ main {
   color: var(--danger);
 }
 .tone-accent {
-  color: var(--accent);
+  color: var(--ink);
+  font-weight: 500;
 }
 .tone-warn {
   color: var(--warn);
@@ -175,7 +177,7 @@ main {
 }
 .sub-title {
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   margin: var(--space-5) 0 var(--space-2);
 }
@@ -193,7 +195,8 @@ main {
 }
 .page-title {
   font-size: var(--text-2xl);
-  line-height: var(--leading-tight);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
 }
 
 /* ------------------------------------------------------------------ dots, pills */
@@ -207,8 +210,8 @@ main {
   vertical-align: middle;
 }
 .dot-ok {
-  background: var(--ok);
-  box-shadow: 0 0 0 3px var(--ok-soft);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .dot-warn {
   background: var(--warn);
@@ -235,7 +238,7 @@ main {
 }
 .pill-right,
 .pill-ok {
-  color: var(--ok);
+  color: var(--ink);
   background: var(--ok-soft);
   border-color: transparent;
 }
@@ -268,18 +271,21 @@ main {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 40px;
-  padding: 0 var(--space-4);
+  min-height: 42px;
+  padding: 0 20px;
   border-radius: var(--radius-pill);
   border: 1px solid transparent;
+  font-family: var(--sans);
   font-weight: 500;
-  font-size: var(--text-sm);
+  font-size: 14.5px;
+  letter-spacing: -0.005em;
   text-decoration: none;
   cursor: pointer;
   transition:
     background var(--dur) var(--ease),
     border-color var(--dur) var(--ease),
-    opacity var(--dur) var(--ease);
+    opacity var(--dur) var(--ease),
+    transform 0.5s var(--ease);
   white-space: nowrap;
 }
 .btn:disabled {
@@ -287,29 +293,36 @@ main {
   cursor: not-allowed;
 }
 .btn-primary {
-  background: var(--ink);
-  color: var(--ground);
-}
-.btn-primary:not(:disabled):hover {
   background: var(--accent);
   color: var(--accent-ink);
 }
+.btn-primary:not(:disabled):hover {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+}
+.btn-primary:disabled {
+  background: var(--ink-3);
+}
 .btn-ghost {
-  background: transparent;
+  background: rgba(251, 249, 248, 0.5);
   color: var(--ink);
-  border-color: var(--hairline-strong);
+  border-color: var(--hair-2);
 }
 .btn-ghost:not(:disabled):hover {
-  border-color: var(--ink);
+  background: rgba(24, 19, 26, 0.045);
+  border-color: rgba(24, 19, 26, 0.24);
 }
 .btn-danger {
-  background: var(--danger);
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-danger:not(:disabled):hover {
+  background: var(--accent-deep);
 }
 .btn-sm {
   min-height: 32px;
-  padding: 0 var(--space-3);
-  font-size: var(--text-xs);
+  padding: 0 14px;
+  font-size: 13px;
 }
 .btn-block {
   width: 100%;
@@ -365,7 +378,7 @@ main {
 .input {
   flex: 1;
   min-width: 0;
-  min-height: 40px;
+  min-height: 42px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   border: var(--border-strong);
@@ -385,7 +398,8 @@ main {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--ground) 88%, transparent);
+  background: color-mix(in srgb, var(--ground) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: var(--border);
 }
@@ -393,25 +407,26 @@ main {
   max-width: var(--content-wide);
   margin: 0 auto;
   padding: 0 var(--gutter);
-  height: 56px;
+  height: 64px;
   display: flex;
   align-items: center;
   gap: var(--space-4);
 }
 .wordmark {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--text-lg);
-  letter-spacing: -0.04em;
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: -0.03em;
   text-decoration: none;
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
 }
 .wordmark-ko {
-  font-size: var(--text-xs);
+  font-family: var(--font-pretendard), var(--sans);
+  font-size: 12.5px;
   font-weight: 500;
-  color: var(--faint);
+  color: var(--ink-3);
   letter-spacing: 0;
 }
 .wordmark-sm {
@@ -424,15 +439,20 @@ main {
 }
 .nav-link {
   text-decoration: none;
-  font-size: var(--text-sm);
-  color: var(--muted);
-  padding: 6px 10px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  padding: 6px 12px;
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
+  transition: color 0.25s var(--ease);
 }
-.nav-link:hover,
+.nav-link:hover {
+  color: var(--ink);
+}
 .nav-link.is-active {
   color: var(--ink);
-  background: var(--hairline);
+  border-color: var(--hair-2);
+  background: rgba(251, 249, 248, 0.5);
 }
 .nav-live {
   display: none;
@@ -550,8 +570,10 @@ main {
 }
 .section-title {
   font-size: var(--text-2xl);
-  line-height: var(--leading-tight);
-  max-width: 24ch;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  max-width: 20ch;
+  text-wrap: balance;
 }
 .section-lede {
   color: var(--muted);
@@ -612,7 +634,7 @@ main {
   border-bottom: var(--border);
 }
 .step-n {
-  color: var(--accent);
+  color: var(--ink-3);
   font-size: var(--text-sm);
   padding-top: 0.35em;
 }
@@ -642,7 +664,7 @@ main {
   .step {
     grid-template-columns: 1fr;
     border-bottom: 0;
-    border-top: 2px solid var(--ink);
+    border-top: 1px solid var(--ink);
     padding-top: var(--space-4);
     align-content: start;
   }
@@ -681,11 +703,11 @@ main {
   display: block;
   height: 100%;
   width: var(--w);
-  background: var(--ink);
+  background: var(--ink-3);
   border-radius: var(--radius-pill);
 }
 .replay-bar-accent {
-  background: var(--accent);
+  background: var(--ink);
   min-width: 6px;
 }
 .replay-cost-val {
@@ -733,7 +755,7 @@ main {
   bottom: -4px;
   left: var(--x);
   width: 2px;
-  background: var(--accent);
+  background: var(--ink-3);
 }
 .edge-nums,
 .edge-cost {
@@ -771,9 +793,9 @@ main {
 
 /* cards */
 .card {
-  border: var(--border);
+  border: var(--border-strong);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-glass);
   padding: var(--space-4);
 }
 .seller-grid {
@@ -988,9 +1010,9 @@ main {
 }
 
 .panel {
-  border: var(--border);
+  border: var(--border-strong);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-glass);
   padding: var(--space-4);
   min-width: 0;
 }
@@ -1008,7 +1030,7 @@ main {
   margin-bottom: var(--space-3);
 }
 .panel-title {
-  font-size: var(--text-lg);
+  font-size: 19px;
   letter-spacing: -0.02em;
 }
 .page .panel-title {
@@ -1062,10 +1084,10 @@ main {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  background: var(--ground);
+  background: var(--ground-2);
 }
 .call.is-active {
-  border-color: var(--accent);
+  border-color: rgba(200, 22, 96, 0.42);
 }
 .call-head {
   display: flex;
@@ -1201,7 +1223,7 @@ main {
 
 /* buy flow */
 .flow {
-  border-color: var(--ink);
+  border-color: rgba(200, 22, 96, 0.42);
   scroll-margin-top: 72px;
 }
 .flow-steps {
@@ -1236,22 +1258,22 @@ main {
   z-index: 1;
 }
 .flow-step.is-done .flow-mark {
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 4px var(--surface);
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 4px var(--ground-2);
 }
 .flow-step.is-done:not(:last-child)::before {
-  background: var(--accent);
+  background: rgba(24, 19, 26, 0.38);
 }
 .flow-step.is-active .flow-mark {
-  border-color: var(--ink);
+  border-color: var(--accent);
   border-top-color: transparent;
   animation: spin 900ms linear infinite;
 }
 .flow-step.is-input .flow-mark {
-  background: var(--ink);
-  border-color: var(--ink);
-  box-shadow: 0 0 0 4px var(--hairline);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 .flow-step.is-failed .flow-mark {
   background: var(--danger);
@@ -1268,7 +1290,7 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .flow-step.is-active .flow-mark {
     animation: none;
-    border-top-color: var(--ink);
+    border-top-color: var(--accent);
   }
 }
 .flow-main {
@@ -1329,6 +1351,10 @@ main {
 .checks li.is-bad .check-mark,
 .checks li.is-bad .check-label {
   color: var(--danger);
+}
+.checks li.is-warn .check-mark,
+.checks li.is-warn .check-label {
+  color: var(--warn);
 }
 .check-label {
   color: var(--muted);
@@ -1522,10 +1548,10 @@ main {
 }
 .event-tag {
   font-size: 0.66rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
-  color: var(--accent);
-  border: 1px solid var(--accent);
+  color: var(--ink-2);
+  border: 1px solid var(--hair-2);
   border-radius: var(--radius-sm);
   padding: 0 4px;
 }
@@ -1564,4 +1590,42 @@ main {
 
 .more {
   margin-top: var(--space-3);
+}
+
+.health-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.health-at {
+  margin-top: var(--space-3);
+}
+
+.ask-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.ask-row .segmented {
+  margin-bottom: 0;
+}
+.call-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ask-note {
+  margin: var(--space-3) 0 0;
+}
+
+/* buying from the board is secondary to asking: outlined, accent on intent */
+.btn-buy:not(:disabled):hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }

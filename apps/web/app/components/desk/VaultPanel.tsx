@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { explainRevert } from "@/lib/contract-errors";
-import { DeskError, getJson } from "@/lib/desk";
 import { bpsPct, humanDuration, signedUsd, usd } from "@/lib/format";
-import type { ChainHealth, DeskState } from "@/lib/types";
+import type { DeskState } from "@/lib/types";
 import { AddressLink, TxLink } from "../Links";
 import { Pill } from "../Verdict";
 
@@ -125,51 +123,8 @@ export function VaultPanel({ state }: { state: DeskState | null }) {
               ))}
             </ul>
           )}
-          <ChainHealthLine />
         </>
       )}
     </section>
-  );
-}
-
-/** Exit routes and reference feeds the trader reads before holding inventory (shown only when the desk serves it). */
-function ChainHealthLine() {
-  const [h, setH] = useState<ChainHealth | null>(null);
-  useEffect(() => {
-    let alive = true;
-    let t: ReturnType<typeof setInterval> | undefined;
-    const load = () =>
-      getJson<ChainHealth>("/api/health/chain")
-        .then((x) => alive && setH(x))
-        .catch((e: unknown) => {
-          // A desk without this endpoint: stop asking.
-          if (e instanceof DeskError && e.status === 404 && t) clearInterval(t);
-        });
-    void load();
-    t = setInterval(load, 60_000);
-    return () => {
-      alive = false;
-      clearInterval(t);
-    };
-  }, []);
-  if (!h) return null;
-  return (
-    <>
-      <h3 className="sub-title">Chain health</h3>
-      <p className="small">{h.ccip.note}</p>
-      <ul className="inline-list small">
-        {h.ccip.lanes.map((l) => (
-          <li key={l.name}>
-            CCIP {l.name}: <span className="mono">{l.supported === null ? "unknown" : l.supported ? "open" : "closed"}</span>
-          </li>
-        ))}
-        {h.feeds.map((f) => (
-          <li key={f.pair}>
-            APRO {f.pair}: <span className={`mono ${f.stale ? "tone-danger" : ""}`}>{f.price === null ? "—" : f.price.toFixed(f.price < 10 ? 5 : 2)}</span>
-            {f.ageSec !== null && <span className="faint"> ({humanDuration(f.ageSec)} old)</span>}
-          </li>
-        ))}
-      </ul>
-    </>
   );
 }

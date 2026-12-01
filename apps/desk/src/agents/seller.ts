@@ -166,9 +166,16 @@ export class SellerAgent {
   }
 
   private async sealOnRequestNow(reservedBy: string): Promise<number> {
-    // Own markets first, then any market the book judges (a visitor can always get a call if a slot is free).
-    const id = this.freeMarkets()[0] ?? this.freeMarkets(true)[0];
-    if (id === undefined) throw new Error(`${this.persona.name} already has a call open`);
+    // Own markets first, then any market the book judges; the book has the last word on which slot is free.
+    const candidates = [...new Set([...this.freeMarkets(), ...this.freeMarkets(true)])];
+    let id: number | undefined;
+    for (const c of candidates) {
+      if (await this.ctx.book.slotFree(this.account.address, c)) {
+        id = c;
+        break;
+      }
+    }
+    if (id === undefined) throw new Error(`${this.persona.name} already has a call open on every market`);
     const m = MARKETS[id]!;
     const snap = await snapshot(this.ctx.pub, m);
     let call = this.strategy.propose(snap);

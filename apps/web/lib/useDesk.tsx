@@ -32,13 +32,18 @@ export function DeskProvider({ children }: { children: ReactNode }) {
   const listeners = useRef(new Set<(e: DeskEvent) => void>());
   const inflight = useRef(false);
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const skewDone = useRef(false);
 
   const load = useCallback(async () => {
     if (inflight.current) return;
     inflight.current = true;
     try {
+      const sent = Date.now();
       const s = await getJson<DeskState>("/api/state");
+      // Countdowns run on the desk's clock (chain time): offset = serverTime − this browser's clock at mid-flight.
+      if (typeof s.serverTime === "number") {
+        const off = s.serverTime - (sent + Date.now()) / 2000;
+        setSkew((prev) => (Math.abs(off - prev) > 1.5 ? Math.round(off) : prev));
+      }
       setState(s);
       setError(null);
     } catch (e) {
@@ -58,25 +63,6 @@ export function DeskProvider({ children }: { children: ReactNode }) {
     const t = setInterval(() => void load(), POLL_MS);
     return () => clearInterval(t);
   }, [load]);
-
-  /* The desk runs on chain time; derive its offset from the newest call's seal (committedAt vs the
-     wall-clock time the desk logged the seal). Ignore offsets that are only confirmation latency. */
-  const applySkew = useCallback((committedAt: number, loggedAtMs: number) => {
-    const s = committedAt - Math.floor(loggedAtMs / 1000);
-    setSkew(Math.abs(s) >= 10 ? s : 0);
-  }, []);
-
-  useEffect(() => {
-    if (!state || skewDone.current || !state.signals.length) return;
-    skewDone.current = true;
-    const newest = state.signals[0]!;
-    getJson<SignalDetail>(`/api/signals/${newest.id}`)
-      .then((d) => {
-        const sealed = d.events.find((e) => e.kind === "sealed");
-        if (sealed) applySkew(d.committedAt, sealed.at);
-      })
-      .catch(() => undefined);
-  }, [state, applySkew]);
 
   useEffect(() => {
     let es: EventSource | null = null;
@@ -108,14 +94,6 @@ export function DeskProvider({ children }: { children: ReactNode }) {
       es?.close();
     };
   }, [refresh]);
-
-  // A fresh seal seen live re-calibrates the clock.
-  useEffect(() => {
-    const sealed = events.find((e) => e.kind === "sealed");
-    if (!sealed || !state) return;
-    const sig = state.signals.find((s) => String(s.id) === sealed.ref);
-    if (sig) applySkew(sig.committedAt, sealed.at);
-  }, [events, state, applySkew]);
 
   const subscribe = useCallback((fn: (e: DeskEvent) => void) => {
     listeners.current.add(fn);
