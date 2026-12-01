@@ -65,7 +65,11 @@ flowchart LR
 ## Proof
 
 <!-- numbers:deployment -->
-Mainnet addresses, transactions and the live HSP payments are listed in [PROOF.md](PROOF.md). Run `npx tsx apps/desk/scripts/verify-onchain.ts` to check every recorded sale and refund against its payment network yourself.
+- JinjjaBook: [`0x9C548bcbd098e1A9bAe980E0E02DC8dd3916EF41`](https://hsk.blockscout.com/address/0x9C548bcbd098e1A9bAe980E0E02DC8dd3916EF41)
+- JinjjaVaultFactory: [`0xE28c093667d52Cb23736955229Ab42476a098924`](https://hsk.blockscout.com/address/0xE28c093667d52Cb23736955229Ab42476a098924)
+- JinjjaVault (desk): [`0x209940F1bf4D558125A7b7944B0dC0Fb578b86C2`](https://hsk.blockscout.com/address/0x209940F1bf4D558125A7b7944B0dC0Fb578b86C2)
+
+Every sealed call, sale, verdict, refund and slash, with links: [PROOF.md](PROOF.md). Check every recorded sale and refund against its payment network yourself: `npx tsx apps/desk/scripts/verify-onchain.ts`.
 <!-- /numbers:deployment -->
 
 ## Run it
