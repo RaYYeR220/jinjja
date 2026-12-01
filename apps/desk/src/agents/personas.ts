@@ -55,7 +55,10 @@ export async function teaserText(p: Persona, c: CallProposal): Promise<string> {
     { maxTokens: 80, temperature: 0.8 },
   );
   const line = r?.text.split("\n")[0]?.trim().replace(/^"|"$/g, "") ?? "";
-  const leaks = /\b(up|down|long|short|bull|bear|pump|dump|rise|fall|higher|lower|buy|sell)\b/i.test(line);
+  // Any directional word (or emoji) means the model gave the call away: fall back to the neutral line.
+  const leaks =
+    /\b(up\w*|down\w*|long|short\w*|bull\w*|bear\w*|pump\w*|dump\w*|ris\w*|fall\w*|higher|lower|buy\w*|sell\w*|rall\w*|drop\w*|surg\w*|climb\w*|sink\w*|soar\w*|plung\w*|moon\w*|rocket\w*|breakout|green|red|gain\w*|los[se]\w*|top|bottom)\b/i.test(line) ||
+    /📈|📉|🚀|⬆|⬇|↑|↓/u.test(line);
   return leaks || !line ? `${p.name}: call sealed on ${m.pair}. ${facts}` : `${line} — ${facts}`;
 }
 

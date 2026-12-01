@@ -22,13 +22,14 @@ function providers(): Provider[] {
   if (process.env.DGRID_API_KEY)
     out.push({ name: "dgrid", baseUrl: "https://api.dgrid.ai/v1", key: process.env.DGRID_API_KEY, model: process.env.DGRID_MODEL ?? "dgridai/free" });
   if (process.env.VENICE_API_KEY)
-    out.push({
-      name: "venice",
-      baseUrl: "https://api.venice.ai/api/v1",
-      key: process.env.VENICE_API_KEY,
-      model: process.env.VENICE_MODEL ?? "qwen-3-8-flash",
-      extra: { venice_parameters: { include_venice_system_prompt: false, disable_thinking: true } },
-    });
+    for (const model of (process.env.VENICE_MODELS ?? "qwen-3-8-flash,gemini-3-5-flash-lite").split(",").map((m) => m.trim()).filter(Boolean))
+      out.push({
+        name: `venice:${model}`,
+        baseUrl: "https://api.venice.ai/api/v1",
+        key: process.env.VENICE_API_KEY,
+        model,
+        extra: { venice_parameters: { include_venice_system_prompt: false, disable_thinking: true } },
+      });
   return out;
 }
 

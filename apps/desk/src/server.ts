@@ -13,6 +13,7 @@ import { SellerExecutor, type SellerAgent } from "./agents/seller.ts";
 import type { TraderAgent } from "./agents/trader.ts";
 import type { Keeper } from "./keeper.ts";
 import { chat } from "./chat.ts";
+import { chainHealth, type ChainHealth } from "./lib/health.ts";
 
 const OUTCOME = ["open", "right", "wrong", "void"] as const;
 
@@ -189,6 +190,12 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
       decisions,
       vaultState: ctx.vault ? await ctx.vault.state().catch(() => null) : null,
     });
+  });
+
+  let health: ChainHealth | undefined;
+  app.get("/api/health/chain", async (_req, res) => {
+    if (!health || Date.now() - health.at > 60_000) health = await chainHealth(ctx.pub);
+    res.json(health);
   });
 
   app.get("/api/signals/:id", (req, res) => {
