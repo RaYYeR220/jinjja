@@ -26,6 +26,9 @@ export interface SignalRow {
   outcome: number;
   start_tick: number | null;
   end_tick: number | null;
+  refund_deadline: number | null;
+  reserved_until: number | null;
+  reserved_by: string | null;
 }
 
 export interface SaleRow {
@@ -64,7 +67,7 @@ export function openDb(dataDir: string, file = "desk.sqlite"): Db {
       commit_hash TEXT NOT NULL, threshold_bps INTEGER NOT NULL, price_usd6 INTEGER NOT NULL, max_sales INTEGER NOT NULL,
       confidence REAL NOT NULL, basis TEXT NOT NULL, teaser TEXT NOT NULL, committed_at INTEGER NOT NULL, sale_end INTEGER NOT NULL,
       resolve_at INTEGER NOT NULL, commit_tx TEXT NOT NULL, reveal_tx TEXT, resolve_tx TEXT, outcome INTEGER NOT NULL DEFAULT 0,
-      start_tick INTEGER, end_tick INTEGER
+      start_tick INTEGER, end_tick INTEGER, refund_deadline INTEGER, reserved_until INTEGER, reserved_by TEXT
     );
     CREATE TABLE IF NOT EXISTS sales (
       id INTEGER PRIMARY KEY AUTOINCREMENT, signal_id INTEGER NOT NULL, sale_index INTEGER, buyer TEXT NOT NULL, payer TEXT NOT NULL,
@@ -86,6 +89,13 @@ export function openDb(dataDir: string, file = "desk.sqlite"): Db {
     );
     CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL);
   `);
+  for (const col of ["refund_deadline INTEGER", "reserved_until INTEGER", "reserved_by TEXT"]) {
+    try {
+      db.exec(`ALTER TABLE signals ADD COLUMN ${col}`);
+    } catch {
+      /* already there */
+    }
+  }
   return db;
 }
 

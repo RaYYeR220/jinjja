@@ -89,7 +89,9 @@ export class TraderAgent {
       { id: "honours-refunds", ok: rec.slashed < 2, detail: `${rec.refunded} refunded through HSP, ${rec.slashed} slashed` },
       { id: "bond", ok: true, detail: "refund is backed: the book locked 125% of every sale at seal time" },
     ];
-    const ok = checks.every((c) => c.ok);
+    // A visitor is the human approving: only the window and one-copy rules are hard; the rest are shown as warnings.
+    const hard = opts.visitor ? checks.filter((c) => c.id === "window" || c.id === "once") : checks;
+    const ok = hard.every((c) => c.ok);
     let note = ok ? "All policy checks pass." : `Skipped: ${checks.filter((c) => !c.ok).map((c) => c.id).join(", ")}.`;
     if (!opts.visitor) {
       const r = await complete(

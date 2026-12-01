@@ -1,4 +1,5 @@
-import { decodeEventLog, parseAbi, type Address, type Hex, type PrivateKeyAccount } from "viem";
+import { readFileSync } from "node:fs";
+import { BaseError, ContractFunctionRevertedError, decodeEventLog, parseAbi, type Abi, type Address, type Hex, type PrivateKeyAccount } from "viem";
 import type { SaleReceipt, RefundReceipt } from "@jinjja/sdk";
 import type { Ctx } from "../context.ts";
 
@@ -34,6 +35,28 @@ export const bookAbi = parseAbi([
   "event Resolved(uint256 indexed signalId, uint256 indexed sellerId, uint8 outcome, int24 startTick, int24 endTick, uint64 refundDeadline)",
   "event Slashed(uint256 indexed signalId, uint256 indexed sellerId, address indexed buyer, uint256 saleIndex, uint256 amount)",
 ]);
+
+/** Custom errors from the compiled ABIs, so reverts come back by name (e.g. `TooEarly()`). */
+function errorsOf(name: string): Abi {
+  try {
+    const abi = JSON.parse(readFileSync(new URL(`../../../../contracts/abi/${name}.json`, import.meta.url), "utf8")) as Abi;
+    return abi.filter((x) => x.type === "error");
+  } catch {
+    return [];
+  }
+}
+export const bookErrors = errorsOf("JinjjaBook");
+export const vaultErrors = errorsOf("JinjjaVault");
+
+/** One readable line for a failed contract call: the custom error name when there is one. */
+export function revertReason(e: unknown): string {
+  if (e instanceof BaseError) {
+    const r = e.walk((x) => x instanceof ContractFunctionRevertedError) as ContractFunctionRevertedError | null;
+    if (r?.data?.errorName) return `${r.data.errorName}(${(r.data.args ?? []).map(String).join(", ")})`;
+    return e.shortMessage;
+  }
+  return (e as Error).message;
+}
 
 export const erc20Abi = parseAbi([
   "function approve(address spender, uint256 amount) returns (bool)",
@@ -80,7 +103,12 @@ export class BookClient {
   /** Simulate first (a revert never costs gas or reaches the chain), then send and wait. */
   async write(account: PrivateKeyAccount, functionName: string, args: readonly unknown[]) {
     return serial(account.address, async () => {
-      const { request } = await this.ctx.pub.simulateContract({ account, address: this.address, abi: bookAbi, functionName: functionName as never, args: args as never });
+      let request: unknown;
+      try {
+        ({ request } = await this.ctx.pub.simulateContract({ account, address: this.address, abi: [...bookAbi, ...bookErrors] as Abi, functionName: functionName as never, args: args as never }));
+      } catch (e) {
+        throw new Error(`${functionName}: ${revertReason(e)}`);
+      }
       const hash = await this.ctx.wallet(account).writeContract(request as never);
       const receipt = await this.ctx.pub.waitForTransactionReceipt({ hash, timeout: 90_000 });
       if (receipt.status !== "success") throw new Error(`${functionName} reverted (${hash})`);

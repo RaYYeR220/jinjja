@@ -7,7 +7,7 @@ import { hashCall, toUsd6, fromUsd6, Outcome } from "@jinjja/sdk";
 import type { Ctx } from "../context.ts";
 import { logEvent, type SaleRow, type SignalRow } from "../lib/db.ts";
 import { MARKETS, snapshot } from "../lib/markets.ts";
-import type { SellerStrategy } from "../lib/strategies.ts";
+import type { CallProposal, SellerStrategy } from "../lib/strategies.ts";
 import { attestRefund, attestSale } from "./attestor.ts";
 import { activateExtensions, dataPart, findData, publishArtifact, publishStatus, publishTask, TaskState, textPart } from "./a2a.ts";
 import { PERSONAS, refusalText, teaserText } from "./personas.ts";
@@ -56,6 +56,13 @@ export interface RefundRequest {
 
 export class SellerAgent {
   readonly persona;
+  /** Seals run one at a time per seller (the loop and a visitor's request must not race for the same slot). */
+  private sealing: Promise<unknown> = Promise.resolve();
+  private exclusive<T>(fn: () => Promise<T>): Promise<T> {
+    const next = this.sealing.catch(() => undefined).then(fn);
+    this.sealing = next;
+    return next;
+  }
   constructor(
     readonly ctx: Ctx,
     readonly strategy: SellerStrategy,
@@ -79,64 +86,113 @@ export class SellerAgent {
   }
 
   /** One pass: seal a new call on every market where this seller has none open. */
-  async tick(): Promise<void> {
-    const busy = new Set(this.openSignals().map((s) => s.market_id));
-    for (const id of this.strategy.markets) {
-      if (busy.has(id)) continue;
-      const m = MARKETS[id]!;
-      const snap = await snapshot(this.ctx.pub, m);
-      const call = this.strategy.propose(snap);
-      if (!call) continue;
-      const free = await this.ctx.book.freeBond(this.account.address);
-      const lock = (toUsd6(call.priceUsd) * BigInt(call.maxSales) * 125n) / 100n;
-      if (free < lock) {
-        logEvent(this.ctx.db, "seller-idle", this.key, { reason: "bond too small for this call", free: fromUsd6(free), needed: fromUsd6(lock) });
-        continue;
+  tick(): Promise<void> {
+    return this.exclusive(async () => {
+      for (const id of this.freeMarkets()) {
+        const snap = await snapshot(this.ctx.pub, MARKETS[id]!);
+        const call = this.strategy.propose(snap);
+        if (call) await this.sealCall(call);
       }
-      const salt = toHex(randomBytes(32));
-      const commitHash = hashCall({
-        chainId: this.ctx.cfg.deployment.chainId,
-        book: this.ctx.cfg.deployment.book,
-        operator: this.account.address,
-        marketId: call.marketId,
-        direction: call.direction,
-        salt,
-      });
-      const teaser = await teaserText(this.persona, call);
-      const { signalId, tx, committedAt } = await this.ctx.book.commit(this.account, {
-        marketId: call.marketId,
-        saleWindow: call.saleWindowSec,
-        horizon: call.horizonSec,
-        thresholdBps: call.thresholdBps,
-        price: toUsd6(call.priceUsd),
-        maxSales: call.maxSales,
-        commitHash,
-      });
-      this.ctx.db
-        .prepare(
-          `INSERT INTO signals (id, seller, market_id, direction, salt, commit_hash, threshold_bps, price_usd6, max_sales, confidence, basis, teaser,
-             committed_at, sale_end, resolve_at, commit_tx) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-        .run(
-          signalId,
-          this.key,
-          call.marketId,
-          call.direction,
-          salt,
-          commitHash,
-          call.thresholdBps,
-          Number(toUsd6(call.priceUsd)),
-          call.maxSales,
-          call.confidence,
-          call.basis,
-          teaser,
-          committedAt,
-          committedAt + call.saleWindowSec,
-          committedAt + call.saleWindowSec + call.horizonSec,
-          tx,
-        );
-      logEvent(this.ctx.db, "sealed", signalId, { seller: this.key, market: m.pair, teaser, tx, threshold: call.thresholdBps, price: call.priceUsd, horizonMin: call.horizonSec / 60 });
+    });
+  }
+
+  private async sealCall(call: CallProposal): Promise<void> {
+    const m = MARKETS[call.marketId]!;
+    const free = await this.ctx.book.freeBond(this.account.address);
+    const lock = (toUsd6(call.priceUsd) * BigInt(call.maxSales) * 125n) / 100n;
+    if (free < lock) {
+      logEvent(this.ctx.db, "seller-idle", this.key, { reason: "bond too small for this call", free: fromUsd6(free), needed: fromUsd6(lock) });
+      throw new Error(`${this.persona.name}'s free bond is too small for this call`);
     }
+    const salt = toHex(randomBytes(32));
+    const commitHash = hashCall({
+      chainId: this.ctx.cfg.deployment.chainId,
+      book: this.ctx.cfg.deployment.book,
+      operator: this.account.address,
+      marketId: call.marketId,
+      direction: call.direction,
+      salt,
+    });
+    const teaser = await teaserText(this.persona, call);
+    const { signalId, tx, committedAt } = await this.ctx.book.commit(this.account, {
+      marketId: call.marketId,
+      saleWindow: call.saleWindowSec,
+      horizon: call.horizonSec,
+      thresholdBps: call.thresholdBps,
+      price: toUsd6(call.priceUsd),
+      maxSales: call.maxSales,
+      commitHash,
+    });
+    this.ctx.db
+      .prepare(
+        `INSERT INTO signals (id, seller, market_id, direction, salt, commit_hash, threshold_bps, price_usd6, max_sales, confidence, basis, teaser,
+           committed_at, sale_end, resolve_at, commit_tx) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        signalId,
+        this.key,
+        call.marketId,
+        call.direction,
+        salt,
+        commitHash,
+        call.thresholdBps,
+        Number(toUsd6(call.priceUsd)),
+        call.maxSales,
+        call.confidence,
+        call.basis,
+        teaser,
+        committedAt,
+        committedAt + call.saleWindowSec,
+        committedAt + call.saleWindowSec + call.horizonSec,
+        tx,
+      );
+    logEvent(this.ctx.db, "sealed", signalId, { seller: this.key, market: m.pair, teaser, tx, threshold: call.thresholdBps, price: call.priceUsd, horizonMin: call.horizonSec / 60 });
+  }
+
+  /** Market ids where this seller has no open call. */
+  freeMarkets(anyMarket = false): number[] {
+    const busy = new Set(this.openSignals().map((s) => s.market_id));
+    const pool = anyMarket ? MARKETS.map((m) => m.id) : this.strategy.markets;
+    return pool.filter((m) => !busy.has(m));
+  }
+
+  /**
+   * Seal a call now because someone asked for one. If the strategy has no live signal, the seller
+   * still seals its best view at low stated confidence and says so in the basis; the bond backs it
+   * either way. The call is reserved for the asker for its sale window.
+   */
+  sealOnRequest(reservedBy: string): Promise<number> {
+    return this.exclusive(() => this.sealOnRequestNow(reservedBy));
+  }
+
+  private async sealOnRequestNow(reservedBy: string): Promise<number> {
+    // Own markets first, then any market the book judges (a visitor can always get a call if a slot is free).
+    const id = this.freeMarkets()[0] ?? this.freeMarkets(true)[0];
+    if (id === undefined) throw new Error(`${this.persona.name} already has a call open`);
+    const m = MARKETS[id]!;
+    const snap = await snapshot(this.ctx.pub, m);
+    let call = this.strategy.propose(snap);
+    if (!call) {
+      const cs = snap.closes;
+      const drift = cs.length > 15 ? cs[cs.length - 1]! - cs[cs.length - 16]! : 0;
+      call = {
+        marketId: id,
+        direction: drift >= 0 ? 1 : -1,
+        thresholdBps: this.key === "loud" ? 15 : 2,
+        saleWindowSec: 900,
+        horizonSec: this.key === "loud" ? 3600 : 7200,
+        priceUsd: this.key === "loud" ? 0.4 : 0.1,
+        maxSales: 2,
+        confidence: this.key === "loud" ? 0.95 : 0.3,
+        basis: "asked for a call with no strong signal: sealed a 15-minute-drift view",
+      };
+    }
+    const before = this.openSignals().length;
+    await this.sealCall(call);
+    const row = this.ctx.db.prepare("SELECT id, sale_end FROM signals WHERE seller = ? ORDER BY id DESC LIMIT 1").get(this.key) as { id: number; sale_end: number };
+    if (this.openSignals().length <= before) throw new Error("seal did not land");
+    this.ctx.db.prepare("UPDATE signals SET reserved_until = ?, reserved_by = ? WHERE id = ?").run(row.sale_end, reservedBy, row.id);
+    return row.id;
   }
 
   /** Publish the reveal on-chain once the sale window closes (buyers already have it). */

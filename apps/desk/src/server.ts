@@ -134,6 +134,8 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
       saleEnd: s.sale_end,
       resolveAt: s.resolve_at,
       onSale: open && now < s.sale_end - 150,
+      refundDeadline: s.refund_deadline,
+      reservedUntil: s.reserved_until && s.reserved_until > now ? s.reserved_until : null,
       // The direction is public only once revealed on chain (or the call is over).
       direction: s.reveal_tx || !open ? s.direction : null,
       outcome: OUTCOME[s.outcome],
@@ -179,6 +181,7 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
     const trades = ctx.db.prepare("SELECT * FROM trades ORDER BY id DESC LIMIT 40").all();
     const decisions = ctx.db.prepare("SELECT * FROM decisions ORDER BY id DESC LIMIT 40").all();
     res.json({
+      serverTime: clock.now(),
       chainId: ctx.cfg.deployment.chainId,
       book: ctx.cfg.deployment.book,
       vault: ctx.cfg.deployment.vault ?? null,
@@ -231,11 +234,31 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
   const buyLimit = limiter(ctx.cfg.demo.buysPerIpPerHour);
   const actLimit = limiter(ctx.cfg.demo.tradesPerIpPerHour * 3);
 
+  const askLimit = limiter(Number(process.env.DEMO_ASKS_PER_IP_PER_HOUR ?? 3));
+  /** Ask a seller for a call right now: it is sealed on chain and reserved for this visitor's sale window. */
+  app.post("/api/demo/ask", async (req: Request, res: Response) => {
+    const want = typeof req.body?.seller === "string" ? req.body.seller : undefined;
+    const pool = sellers.filter((s) => (!want || s.key === want) && s.freeMarkets(true).length > 0);
+    if (!pool.length) {
+      const next = ctx.db.prepare("SELECT MIN(resolve_at) AS t FROM signals WHERE outcome = 0").get() as { t: number | null };
+      return void res.status(409).json({ error: want ? `${want} already has a call open` : "every seller has a call open right now", nextFreeAt: next.t });
+    }
+    if (!askLimit(req.ip ?? "?")) return void res.status(429).json({ error: "demo limit reached for this hour" });
+    const seller = pool[Math.floor(Math.random() * pool.length)]!;
+    try {
+      const signalId = await seller.sealOnRequest(req.ip ?? "?");
+      res.json({ signalId, seller: seller.key });
+    } catch (e) {
+      res.status(400).json({ error: (e as Error).message.slice(0, 300) });
+    }
+  });
+
   /** Visitor buys a call with the desk's trader wallet. The visitor is the human who approves signing and submission. */
   app.post("/api/demo/buy", async (req: Request, res: Response) => {
     const signalId = Number(req.body?.signalId);
     const s = ctx.db.prepare("SELECT * FROM signals WHERE id = ?").get(signalId) as SignalRow | undefined;
     if (!s) return void res.status(404).json({ error: "unknown call" });
+    if (s.reserved_until && s.reserved_until > clock.now() && s.reserved_by !== (req.ip ?? "?")) return void res.status(409).json({ error: "this call is reserved for the visitor who asked for it" });
     if (!buyLimit(req.ip ?? "?")) return void res.status(429).json({ error: "demo limit reached for this hour" });
     const d = await trader.evaluate(s, { visitor: true });
     if (d.action !== "buy") return void res.status(409).json({ error: "the trader's policy refuses this call", decision: d });

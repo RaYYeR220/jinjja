@@ -1,4 +1,5 @@
-import { parseAbi, type Address, type Hex, type PrivateKeyAccount } from "viem";
+import { parseAbi, type Abi, type Address, type Hex, type PrivateKeyAccount } from "viem";
+import { revertReason, vaultErrors } from "./book.ts";
 import type { Ctx } from "../context.ts";
 import { MARKETS, tickToPrice, twapTick, type Market } from "./markets.ts";
 
@@ -43,7 +44,12 @@ export class VaultClient {
   ) {}
 
   private async send(account: PrivateKeyAccount, functionName: string, args: readonly unknown[]): Promise<Hex> {
-    const { request } = await this.ctx.pub.simulateContract({ account, address: this.address, abi: vaultAbi, functionName: functionName as never, args: args as never });
+    let request: unknown;
+    try {
+      ({ request } = await this.ctx.pub.simulateContract({ account, address: this.address, abi: [...vaultAbi, ...vaultErrors] as Abi, functionName: functionName as never, args: args as never }));
+    } catch (e) {
+      throw new Error(`${functionName}: ${revertReason(e)}`);
+    }
     const hash = await this.ctx.wallet(account).writeContract(request as never);
     const r = await this.ctx.pub.waitForTransactionReceipt({ hash, timeout: 90_000 });
     if (r.status !== "success") throw new Error(`${functionName} reverted (${hash})`);

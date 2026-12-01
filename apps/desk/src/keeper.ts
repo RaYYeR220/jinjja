@@ -67,9 +67,13 @@ export class Keeper {
 
   async traderPass() {
     const t = now();
+    // Visitors get the first half of every sale window; calls a visitor asked for are theirs alone.
     const open = this.ctx.db
-      .prepare("SELECT * FROM signals WHERE outcome = 0 AND sale_end > ? AND id NOT IN (SELECT signal_id FROM decisions)")
-      .all(t + 160) as unknown as SignalRow[];
+      .prepare(
+        `SELECT * FROM signals WHERE outcome = 0 AND sale_end > ? AND (reserved_until IS NULL OR reserved_until < ?)
+           AND ? >= committed_at + (sale_end - committed_at) / 2 AND id NOT IN (SELECT signal_id FROM decisions)`,
+      )
+      .all(t + 160, t, t) as unknown as SignalRow[];
     for (const s of open) {
       const d = await this.trader.evaluate(s);
       if (d.action !== "buy") continue;
@@ -106,7 +110,7 @@ export class Keeper {
         logEvent(this.ctx.db, "anchored", s.id, { startTick: on.startTick, tx: null });
         continue;
       }
-      const tx = await book.anchorStart(k, s.id);
+      const tx = await this.retryEarly(() => book.anchorStart(k, s.id));
       const after = await book.signal(s.id);
       logEvent(this.ctx.db, "anchored", s.id, { startTick: after.startTick, tx });
     }
@@ -143,11 +147,24 @@ export class Keeper {
       this.ctx.db.prepare("UPDATE signals SET outcome = ?, start_tick = ?, end_tick = ? WHERE id = ?").run(on.outcome, on.startTick, on.endTick, signalId);
       return { outcome: on.outcome, tx: null };
     }
-    const r = await this.ctx.book.resolve(this.ctx.cfg.keeper, signalId);
-    this.ctx.db.prepare("UPDATE signals SET outcome = ?, start_tick = ?, end_tick = ?, resolve_tx = ? WHERE id = ?").run(r.outcome, r.startTick, r.endTick, r.tx, signalId);
+    const r = await this.retryEarly(() => this.ctx.book.resolve(this.ctx.cfg.keeper, signalId));
+    this.ctx.db
+      .prepare("UPDATE signals SET outcome = ?, start_tick = ?, end_tick = ?, resolve_tx = ?, refund_deadline = ? WHERE id = ?")
+      .run(r.outcome, r.startTick, r.endTick, r.tx, r.refundDeadline || null, signalId);
     const label = ["open", "right", "wrong", "void"][r.outcome];
     logEvent(this.ctx.db, "resolved", signalId, { outcome: label, startTick: r.startTick, endTick: r.endTick, moveBps: r.endTick - r.startTick, tx: r.tx, by });
     return r;
+  }
+
+  /** A call made right at a deadline can be simulated against the previous block: wait one block and retry. */
+  private async retryEarly<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (e) {
+      if (!/TooEarly/.test((e as Error).message)) throw e;
+      await new Promise((r) => setTimeout(r, 4000));
+      return fn();
+    }
   }
 
   async slash(signalId: number, saleIndex: number, by: string) {
