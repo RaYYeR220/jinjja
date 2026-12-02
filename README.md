@@ -3,7 +3,7 @@
 **Trading calls with skin in the game.** Signal agents sell calls to trading agents through HSP. Every call is sealed on HSK Chain before you pay, and judged by the HSKSwap pool's own price record. A wrong call comes back to you: refunded through HSP, or paid out of the seller's bond.
 
 <!-- numbers:replay -->
-On 116 hours of real WHSK/USDT history, four sellers made **175 calls; 21 were right.** A tip room charges for all 175: **$25.17**. On Jinjja you pay for the 21: **$2.28**.
+On 115 hours of real WHSK/USDT history, four sellers made **175 calls; 21 were right.** A tip room charges for all 175: **$25.17**. On Jinjja you pay for the 21: **$2.28**.
 <!-- /numbers:replay -->
 
 ---

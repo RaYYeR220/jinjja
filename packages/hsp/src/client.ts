@@ -14,13 +14,21 @@ import {
 
 export const HSP_QA_URL = "https://mcp-qa.hashkeymerchant.com/";
 
+/** A gateway that answers with an HTML page (e.g. a firewall block) gets a one-line summary instead. */
+export function cleanGatewayText(text: string): string {
+  if (!/<(!doctype|html|head|body)\b/i.test(text)) return text;
+  const status = /\b(4\d\d|5\d\d)\b/.exec(text)?.[1];
+  const blocked = /attention required|you have been blocked|cloudflare/i.test(text);
+  return blocked ? `the gateway's firewall blocked the request${status ? ` (HTTP ${status})` : ""}` : `the gateway answered with an HTML page${status ? ` (HTTP ${status})` : ""}`;
+}
+
 export class HspError extends Error {
   constructor(
     readonly tool: HspTool,
     message: string,
     readonly code?: string,
   ) {
-    super(`HSP ${tool}: ${message}`);
+    super(`HSP ${tool}: ${cleanGatewayText(message)}`);
   }
 }
 

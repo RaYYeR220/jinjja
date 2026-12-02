@@ -6,7 +6,7 @@ import { DefaultRequestHandler, InMemoryTaskStore } from "@a2a-js/sdk/server";
 import { agentCardHandler, jsonRpcHandler, UserBuilder } from "@a2a-js/sdk/server/express";
 import { fromUsd6, Outcome } from "@jinjja/sdk";
 import type { Ctx } from "./context.ts";
-import { onEvent, logEvent, type SaleRow, type SignalRow } from "./lib/db.ts";
+import { onEvent, logEvent, scrubJson, type SaleRow, type SignalRow } from "./lib/db.ts";
 import { MARKETS, snapshot } from "./lib/markets.ts";
 import { EXTENSIONS } from "./agents/a2a.ts";
 import { SellerExecutor, type SellerAgent } from "./agents/seller.ts";
@@ -221,7 +221,7 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
   app.get("/api/signals/:id", (req, res) => {
     const s = ctx.db.prepare("SELECT * FROM signals WHERE id = ?").get(Number(req.params.id)) as SignalRow | undefined;
     if (!s) return void res.status(404).json({ error: "not found" });
-    const events = ctx.db.prepare("SELECT * FROM events WHERE ref = ? ORDER BY id").all(String(s.id));
+    const events = (ctx.db.prepare("SELECT * FROM events WHERE ref = ? ORDER BY id").all(String(s.id)) as { json: string }[]).map((e) => ({ ...e, json: scrubJson(e.json) }));
     res.json({ ...signalView(s), events });
   });
 
@@ -237,7 +237,7 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
     res.flushHeaders();
     const since = Number(req.query.since ?? 0);
     const backlog = ctx.db.prepare("SELECT * FROM events WHERE id > ? ORDER BY id DESC LIMIT 80").all(since) as { id: number; kind: string; ref: string; json: string; at: number }[];
-    for (const e of backlog.reverse()) res.write(`id: ${e.id}\ndata: ${JSON.stringify({ id: e.id, kind: e.kind, ref: e.ref, data: JSON.parse(e.json), at: e.at })}\n\n`);
+    for (const e of backlog.reverse()) res.write(`id: ${e.id}\ndata: ${JSON.stringify({ id: e.id, kind: e.kind, ref: e.ref, data: JSON.parse(scrubJson(e.json)), at: e.at })}\n\n`);
     const off = onEvent((e) => res.write(`id: ${e.id}\ndata: ${JSON.stringify(e)}\n\n`));
     const ping = setInterval(() => res.write(": ping\n\n"), 20_000);
     req.on("close", () => {

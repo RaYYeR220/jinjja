@@ -16,7 +16,7 @@ const tip = replay.sellers.reduce((s, x) => s + x.buyerCostTipRoomUsd, 0);
 const jj = replay.sellers.reduce((s, x) => s + x.buyerCostJinjjaUsd, 0);
 block(
   "replay",
-  `On ${Math.round(replay.source.hours)} hours of real WHSK/USDT history, four sellers made **${calls} calls; ${right} were right.** A tip room charges for all ${calls}: **$${tip.toFixed(2)}**. On Jinjja you pay for the ${right}: **$${jj.toFixed(2)}**.`,
+  `On ${Math.floor(replay.source.hours)} hours of real WHSK/USDT history, four sellers made **${calls} calls; ${right} were right.** A tip room charges for all ${calls}: **$${tip.toFixed(2)}**. On Jinjja you pay for the ${right}: **$${jj.toFixed(2)}**.`,
 );
 
 if (existsSync("contracts/deployments/177.json")) {

@@ -107,8 +107,22 @@ export const onEvent = (l: Listener) => {
 };
 
 /** Append to the public timeline (streamed to the web app over SSE). */
-export function logEvent(db: Db, kind: string, ref: string | number | null, data: unknown) {
+const scrub = (v: unknown): unknown => {
+  if (typeof v === "string") {
+    if (!/<(!doctype|html|head|body)\b/i.test(v)) return v;
+    return /attention required|you have been blocked|cloudflare/i.test(v) ? "the gateway's firewall blocked the request" : "the gateway answered with an HTML page";
+  }
+  if (Array.isArray(v)) return v.map(scrub);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, scrub(x)]));
+  return v;
+};
+
+/** Scrub a stored event's JSON text (rows written before scrubbing existed). */
+export const scrubJson = (json: string) => JSON.stringify(scrub(JSON.parse(json)));
+
+export function logEvent(db: Db, kind: string, ref: string | number | null, raw: unknown) {
   const at = Date.now();
+  const data = scrub(raw);
   const r = db.prepare("INSERT INTO events (kind, ref, json, at) VALUES (?, ?, ?, ?)").run(kind, ref === null ? null : String(ref), JSON.stringify(data), at);
   const e = { id: Number(r.lastInsertRowid), kind, ref: ref === null ? null : String(ref), data, at };
   if (process.env.JINJJA_LOG) console.log(`[${new Date(at).toISOString().slice(11, 19)}] ${kind} ${e.ref ?? ""} ${JSON.stringify(data).slice(0, 220)}`);

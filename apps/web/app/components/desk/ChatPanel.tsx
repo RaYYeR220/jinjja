@@ -37,7 +37,8 @@ export function ChatPanel({ state }: { state: DeskState | null }) {
   const list = useRef<HTMLOListElement>(null);
   const seq = useRef(0);
 
-  const lastBuy = state?.decisions.find((d) => d.action === "buy")?.signal_id;
+  // Only a call that was actually paid for through HSP counts as bought.
+  const lastBuy = state?.signals.find((s) => s.sales.some((x) => x.status === "payment-safe" || x.status === "payment-finalized"))?.id;
   const suggestions = ["how are my positions?", "go low risk", "max $0.3 per trade", "only HSK", lastBuy ? `why did you buy #${lastBuy}?` : "why did you skip the last call?", "who is the best seller?"];
 
   useEffect(() => {
