@@ -7,11 +7,13 @@
  *   npx tsx scripts/verify-onchain.ts [deployment.json]
  */
 import { readFileSync } from "node:fs";
-import { createPublicClient, decodeEventLog, http, parseAbi, parseAbiItem, type Address, type Hex } from "viem";
+import { createPublicClient, decodeEventLog, fallback, http, parseAbi, parseAbiItem, type Address, type Hex } from "viem";
 
 const depPath = process.argv[2] ?? new URL("../../../contracts/deployments/177.json", import.meta.url);
 const dep = JSON.parse(readFileSync(depPath, "utf8")) as { book: Address; deployedAtBlock?: number };
-const hsk = createPublicClient({ transport: http(process.env.RPC_URL ?? "https://mainnet.hsk.xyz") });
+const hsk = createPublicClient({
+  transport: process.env.RPC_URL ? http(process.env.RPC_URL) : fallback([http("https://mainnet.hsk.xyz", { retryCount: 2 }), http("https://mainnet02.hashkeychain.net", { retryCount: 2 })]),
+});
 const PAYMENT_RPC: Record<string, string> = {
   "11155111": process.env.SEPOLIA_RPC ?? "https://ethereum-sepolia-rpc.publicnode.com",
   "84532": "https://base-sepolia-rpc.publicnode.com",
@@ -31,8 +33,9 @@ async function logs<T>(event: (typeof ev)[keyof typeof ev]) {
   const latest = await hsk.getBlockNumber();
   const from = BigInt(dep.deployedAtBlock ?? Number(latest) - 200_000);
   const out: T[] = [];
-  for (let b = from; b <= latest; b += 50_000n) {
-    const to = b + 49_999n > latest ? latest : b + 49_999n;
+  // Public HSK RPCs cap log queries; 5,000 blocks (~3 h) per request stays under the limit.
+  for (let b = from; b <= latest; b += 5_000n) {
+    const to = b + 4_999n > latest ? latest : b + 4_999n;
     const xs = await hsk.getLogs({ address: dep.book, event, fromBlock: b, toBlock: to });
     out.push(...(xs as unknown as T[]));
   }
