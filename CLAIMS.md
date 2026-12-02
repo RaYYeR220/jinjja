@@ -16,7 +16,7 @@ Every public statement about Jinjja, tagged by how you can check it.
 | Calls are bought agent-to-agent through HSP (terms → Payment Mandate → signature → Gateway) | VERIFIED-LIVE once HSP sales appear in [PROOF.md](PROOF.md) → Sales; REPRODUCIBLE now via the emulator in `packages/hsp` | `packages/hsp/src/flows.ts`, `apps/desk/src/agents/trader.ts` |
 | A wrong call is refunded through HSP, or the bond pays the buyer 125% on HSK mainnet | MODELED on a mainnet fork (`e2e-fork.ts`: refund recorded, slash paid 0.50 USDT); VERIFIED-LIVE when PROOF.md lists refunds/slashes | `contracts/src/JinjjaBook.sol` `recordRefund`, `slash` |
 | The trading agent can't trade outside its limits, and a sandwiched swap reverts | REPRODUCIBLE | `contracts/test/JinjjaVault.t.sol`, `contracts/test/fork/HskFork.t.sol` (same-block 5k USDT front-run reverts the vault's buy) |
-| Replay: on 100 h of real WHSK/USDT history, 150 calls, 16 right; a tip room charges $43.55, Jinjja $3.30 | REPRODUCIBLE | `apps/desk/scripts/replay.ts` → `apps/desk/results/replay.json` |
+| Replay: on 115 h of real WHSK/USDT history, 175 calls, 21 right; a tip room charges $25.17, Jinjja $2.28 | REPRODUCIBLE | `apps/desk/scripts/replay.ts` → `apps/desk/results/replay.json` |
 | On this pool a 2-hour window moves ≥1 tick 42% of the time | REPRODUCIBLE | `apps/desk/scripts/pool-moves.mjs` |
 | Chainlink CCIP is cursed on HSK Chain (cross-chain sends revert) | VERIFIED-LIVE | `isCursed()` on the RMN proxy `0x59F1…d524`; shown on /app → Chain health |
 
