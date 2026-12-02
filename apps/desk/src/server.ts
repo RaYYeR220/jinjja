@@ -344,9 +344,11 @@ export function createServer(ctx: Ctx, sellers: SellerAgent[], trader: TraderAge
   });
 
   /* ------------------------------------------------------------ conversational desk (Track 1) */
+  const chatWriteLimit = limiter(Number(process.env.DEMO_RISK_CHANGES_PER_IP_PER_HOUR ?? 3));
   app.post("/api/chat", async (req, res) => {
     try {
-      res.json(await chat(ctx, trader, String(req.body?.message ?? "").slice(0, 600), { ip: req.ip ?? "?" }));
+      const ip = req.ip ?? "?";
+      res.json(await chat(ctx, trader, String(req.body?.message ?? "").slice(0, 600), { ip, canWrite: () => chatWriteLimit(ip) }));
     } catch (e) {
       res.status(400).json({ error: (e as Error).message.slice(0, 300) });
     }

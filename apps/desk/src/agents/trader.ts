@@ -204,6 +204,15 @@ export class TraderAgent {
     const m = MARKETS[s.market_id]!;
     let r: { tx?: Hex; status: string; reason: string };
     try {
+      // The vault's own limit is the authority (the owner may have changed it in chat since boot).
+      const live = await this.ctx.vault.state().catch(() => null);
+      if (live) usd = Math.min(usd, live.risk.maxTradeUsd);
+      if (live && !live.risk.assets.includes(m.symbol)) {
+        r = { status: "skipped", reason: `${m.symbol} is not in the vault's allowed assets (${live.risk.assets.join("/")})` };
+        this.ctx.db.prepare("INSERT INTO trades (signal_id, market_id, side, amount_in, tx, status, reason, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(s.id, s.market_id, direction === 1 ? "buy" : "sell", String(usd), null, r.status, r.reason, Date.now());
+        logEvent(this.ctx.db, "trade", s.id, r);
+        return r;
+      }
       if (direction === 1) {
         const tx = await this.ctx.vault.buy(this.account, m, usd, s.id);
         r = { tx, status: "filled", reason: `up call: bought $${usd.toFixed(2)} of ${m.symbol}` };

@@ -65,7 +65,7 @@ async function parse(m: string): Promise<{ intent: Intent; by: "model" | "rules"
   return { intent: parseRules(m), by: "rules" };
 }
 
-export async function chat(ctx: Ctx, trader: TraderAgent, message: string, meta: { ip: string }) {
+export async function chat(ctx: Ctx, trader: TraderAgent, message: string, meta: { ip: string; canWrite?: () => boolean }) {
   const { intent, by } = await parse(message);
   const vault = ctx.vault;
   let reply = "";
@@ -118,6 +118,10 @@ export async function chat(ctx: Ctx, trader: TraderAgent, message: string, meta:
         reply = "No vault configured.";
         break;
       }
+      if (meta.canWrite && !meta.canWrite()) {
+        reply = "Risk changes are on-chain transactions, so each visitor gets a few per hour. Try again later, or ask about positions and sellers meanwhile.";
+        break;
+      }
       const preset = intent.appetite ? APPETITE[intent.appetite] : undefined;
       const patch: RiskPatch = { ...(preset ?? {}) };
       if (intent.maxTradeUsd !== undefined) patch.maxTradeUsd = intent.maxTradeUsd;
@@ -138,6 +142,10 @@ export async function chat(ctx: Ctx, trader: TraderAgent, message: string, meta:
     case "resume": {
       if (!vault) {
         reply = "No vault configured.";
+        break;
+      }
+      if (meta.canWrite && !meta.canWrite()) {
+        reply = "Pausing and resuming are on-chain transactions, so each visitor gets a few per hour. Try again later.";
         break;
       }
       const tx = await vault.setPaused(intent.intent === "pause");
