@@ -183,9 +183,18 @@ export function createHspEmulator(o: EmulatorOptions) {
         const contents = { payment_request_id: ord.paymentRequestId, payer, pay_to: ord.payTo, token: o.token.address, value: raw.toString() };
         const cartHash = createHash("sha256").update(JSON.stringify(ord.contents)).digest("hex");
         return text({
+          // Same shape as the live gateway: chainId as a hex string, integers as decimal strings.
           eip712: {
-            domain: { name: o.token.name, version: o.token.version, chainId: o.token.chainId, verifyingContract: o.token.address },
-            types: EIP3009_TYPES,
+            domain: { name: o.token.name, version: o.token.version, chainId: `0x${o.token.chainId.toString(16)}`, verifyingContract: o.token.address },
+            types: {
+              EIP712Domain: [
+                { name: "name", type: "string" },
+                { name: "version", type: "string" },
+                { name: "chainId", type: "uint256" },
+                { name: "verifyingContract", type: "address" },
+              ],
+              ...EIP3009_TYPES,
+            },
             primaryType: "TransferWithAuthorization",
             message,
           },

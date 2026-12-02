@@ -82,6 +82,26 @@ export function checkQuote(p: PreparedPayment, payer: Address, e: PaymentExpecta
   if (p.quote_expires_at && Date.parse(p.quote_expires_at) <= now) fail("quote already expired");
 }
 
+/**
+ * The gateway serialises numbers in its EIP-712 payload as strings (`chainId: "0xaa36a7"`,
+ * `value: "50006"`). Signers hash a hex *string* differently from the number it spells, so the
+ * signature would not verify. Convert every integer field to a bigint (and chainId to a number)
+ * exactly as typed, and drop the EIP712Domain entry the signer derives itself.
+ */
+export function normalizeTypedData(t: PreparedPayment["eip712"]) {
+  const { EIP712Domain: _drop, ...types } = t.types as Record<string, { name: string; type: string }[]>;
+  const isInt = (ty: string) => /^u?int\d*$/.test(ty);
+  const conv = (ty: string, v: unknown): unknown => {
+    if (isInt(ty) && (typeof v === "string" || typeof v === "number")) return BigInt(v);
+    const struct = types[ty];
+    if (struct && v && typeof v === "object") return Object.fromEntries(struct.map((f) => [f.name, conv(f.type, (v as Record<string, unknown>)[f.name])]));
+    return v;
+  };
+  const domain = { ...t.domain } as Record<string, unknown>;
+  if (domain.chainId !== undefined) domain.chainId = Number(BigInt(domain.chainId as string | number));
+  return { domain, types, primaryType: t.primaryType, message: conv(t.primaryType, t.message) };
+}
+
 export interface PayOptions {
   flowId: string;
   paymentRequestId?: string;
@@ -131,9 +151,7 @@ export async function payOrder(hsp: HspClient, o: PayOptions): Promise<PayResult
     o.onStep?.({ kind: "quote", quote });
     checkQuote(quote, payer, o.expect);
     if (o.approve && !(await o.approve("sign", quote))) throw new PaymentRefused("not approved for signing");
-    const { domain, types, primaryType, message } = quote.eip712;
-    const { EIP712Domain: _drop, ...signTypes } = types as Record<string, { name: string; type: string }[]>;
-    const signature = await o.account.signTypedData({ domain, types: signTypes, primaryType, message } as never);
+    const signature = await o.account.signTypedData(normalizeTypedData(quote.eip712) as never);
     o.onStep?.({ kind: "signed", signature });
     try {
       mandate = await hsp.finalize(signature, quote);
