@@ -1,6 +1,6 @@
 # Proof
 
-Everything below is read from HSK Chain mainnet (chain 177) by `apps/desk/scripts/render-proof.ts`; nothing is typed by hand. Generated 2026-12-02T05:32Z.
+Everything below is read from HSK Chain mainnet (chain 177) by `apps/desk/scripts/render-proof.ts`; nothing is typed by hand. Generated 2026-12-02T12:20Z.
 
 ## Contracts (verified on Blockscout)
 
@@ -11,7 +11,7 @@ Everything below is read from HSK Chain mainnet (chain 177) by `apps/desk/script
 
 ## Totals
 
-- Calls sealed: **25** · judged by the pool: **19** (right 5, wrong 14) · sales paid through HSP and recorded: **2** · HSP refunds recorded: **0** · slashes: **0** · vault trades: **0** · stop-outs: **0**
+- Calls sealed: **31** · judged by the pool: **28** (right 6, wrong 22) · sales paid through HSP and recorded: **9** · HSP refunds recorded: **4** · slashes: **1** · vault trades: **1** · stop-outs: **0**
 
 ## Calls
 
@@ -33,15 +33,21 @@ Everything below is read from HSK Chain mainnet (chain 177) by `apps/desk/script
 | 14 | gap | WHSK/USDT | ≥4 bps | $0.10 | [0x43d7b61a…](https://hsk.blockscout.com/tx/0x43d7b61aa1789809604e1cc642fb57d46757ceaee748ec45d47d24dacf9acd07) | up [0xdf3ab3ce…](https://hsk.blockscout.com/tx/0xdf3ab3ce9fd6a2c62c04d0d7cba3cc80f007dbce5bb3f9d4f3cf7332ff70d8fa) | ✅ right [0xe71f195d…](https://hsk.blockscout.com/tx/0xe71f195d73a0cb071173f17748933ded2da97119ea5653942d316145a6c11c49) | -301534 → -301526 (8) |
 | 15 | loud | WHSK/USDT | ≥15 bps | $0.20 | [0xfe39e0f5…](https://hsk.blockscout.com/tx/0xfe39e0f561d5f0accb0458b4254ba79c3ab37b78ad7961f777f0a62f4b045782) | up [0xa8ac44b3…](https://hsk.blockscout.com/tx/0xa8ac44b3e016e478691c421d6a0eca150a8e86e379681344bcb44f701189da28) | ❌ wrong [0xa9984730…](https://hsk.blockscout.com/tx/0xa9984730a108b6a6d79fa53b70eb6626da99e895f09f990a36c912c772fd971c) | -301533 → -301527 (6) |
 | 16 | drift | WHSK/USDT | ≥3 bps | $0.08 | [0x9a29d3b1…](https://hsk.blockscout.com/tx/0x9a29d3b1fbe4b38afbec7bf33b4b65c84f3b0c6e9993d355e1f67d8c483dbc0a) | up [0xc4c3163c…](https://hsk.blockscout.com/tx/0xc4c3163c6862fb8ed65b82b755ed596fb1f5388305dae1b073c99860d6a1c14d) | ✅ right [0x5a6c5ca3…](https://hsk.blockscout.com/tx/0x5a6c5ca3559a63c9bf91836d0720b10d465402101da4bd3a1a4e5f1e4031b1df) | -301533 → -301526 (7) |
-| 17 | fade | WHSK/USDT | ≥2 bps | $0.05 | [0x71581be0…](https://hsk.blockscout.com/tx/0x71581be0c38bcb4a1e20925e543238285a6ca3791fac568aa0855260c5c60a51) | down [0x29aa096f…](https://hsk.blockscout.com/tx/0x29aa096f61a1275cf33c9e564ee765066bfad083328c82a0091c2411d2d4d99f) | open | — |
+| 17 | fade | WHSK/USDT | ≥2 bps | $0.05 | [0x71581be0…](https://hsk.blockscout.com/tx/0x71581be0c38bcb4a1e20925e543238285a6ca3791fac568aa0855260c5c60a51) | down [0x29aa096f…](https://hsk.blockscout.com/tx/0x29aa096f61a1275cf33c9e564ee765066bfad083328c82a0091c2411d2d4d99f) | ❌ wrong [0xd6fa67b8…](https://hsk.blockscout.com/tx/0xd6fa67b824f76298469a25781e242199e6c1da6eb9b21ac1120bbbc135331b85) | -301526 → -301526 (0) |
 | 18 | loud | WHSK/USDT | ≥15 bps | $0.20 | [0xade66da7…](https://hsk.blockscout.com/tx/0xade66da7d4a87608723474bbc056fa4d51ce49ac2c59093de62fb18b81ca4bea) | up [0xf1d5b527…](https://hsk.blockscout.com/tx/0xf1d5b5271efff9ca10d2fb2183a764d779c19cf0d026441ad1c3dfd750d533fc) | ❌ wrong [0xbe95b31c…](https://hsk.blockscout.com/tx/0xbe95b31c55badd5767bcf16c740b710a6dfaadeb8643a11f7d3de43240007466) | -301526 → -301526 (0) |
 | 19 | gap | WHSK/USDT | ≥4 bps | $0.10 | [0xdc163d98…](https://hsk.blockscout.com/tx/0xdc163d9875ef2b7365cb3fed174646701c0a9e7f6a707a10fe87a7c2a0678a89) | down [0xbe20ea3d…](https://hsk.blockscout.com/tx/0xbe20ea3d438640dffbcaa8d2c70806d3de8e71ab460ba9d1eaf756a5e1940747) | ❌ wrong [0x579d158f…](https://hsk.blockscout.com/tx/0x579d158f732c6ac1ace1fbc526d5780561a268ccf28a1b58e1626bd70a3832a4) | -301526 → -301526 (0) |
-| 20 | drift | WETH/USDT | ≥2 bps | $0.05 | [0x162834f9…](https://hsk.blockscout.com/tx/0x162834f9849661335f591f1eafb49f3efd173553756f4cd0a286c61d3bbac364) | up [0x4e54dbee…](https://hsk.blockscout.com/tx/0x4e54dbee627fe6915fd7bcb8eac2dc31a7b3c5b928c11c197ba91a49c4176e76) | open | — |
+| 20 | drift | WETH/USDT | ≥2 bps | $0.05 | [0x162834f9…](https://hsk.blockscout.com/tx/0x162834f9849661335f591f1eafb49f3efd173553756f4cd0a286c61d3bbac364) | up [0x4e54dbee…](https://hsk.blockscout.com/tx/0x4e54dbee627fe6915fd7bcb8eac2dc31a7b3c5b928c11c197ba91a49c4176e76) | ❌ wrong [0xfd586ef9…](https://hsk.blockscout.com/tx/0xfd586ef95e57e5ee44b5ca0c42f8ac9a0644b1da93c20463d565b2a3697b55f4) | -202020 → -202020 (0) |
 | 21 | loud | WHSK/USDT | ≥15 bps | $0.20 | [0xf871d34d…](https://hsk.blockscout.com/tx/0xf871d34d366b894fc040c63ab93b1e7ab68ea4deef4ac37c0a150117471571e3) | up [0x40b14ffd…](https://hsk.blockscout.com/tx/0x40b14ffde4540c79c4500dfcb74dc680f3dea91db53b249e0582e07563f9f293) | ❌ wrong [0xa2e9e407…](https://hsk.blockscout.com/tx/0xa2e9e407191e50a2ec6a2b969aa9495203875f4e22759d6a7a53861ea6fe01ff) | -301526 → -301526 (0) |
-| 22 | loud | WHSK/USDT | ≥15 bps | $0.20 | [0xe47362e4…](https://hsk.blockscout.com/tx/0xe47362e4394038a9c23d2d8ee3dcdb48d4f7b146533ef68ae3d316c7d7f8a854) | — | open | — |
-| 23 | drift | WHSK/USDT | ≥2 bps | $0.05 | [0xf9fcf47f…](https://hsk.blockscout.com/tx/0xf9fcf47f688c8352c25208bd68186e9e8986da0b172eef2872bfba21c8e2d303) | — | open | — |
-| 24 | loud | WETH/USDT | ≥15 bps | $0.20 | [0x33ffae14…](https://hsk.blockscout.com/tx/0x33ffae1457c5a1a5aa96a394a2a3e3fb88149aa4045e0276dcc849431524f0bb) | — | open | — |
-| 25 | gap | WHSK/USDT | ≥7 bps | $0.10 | [0x3ddeddc0…](https://hsk.blockscout.com/tx/0x3ddeddc08a6c963d16550944c4ce37b06ece7043077018d91796766539e03ae7) | — | open | — |
+| 22 | loud | WHSK/USDT | ≥15 bps | $0.20 | [0xe47362e4…](https://hsk.blockscout.com/tx/0xe47362e4394038a9c23d2d8ee3dcdb48d4f7b146533ef68ae3d316c7d7f8a854) | up [0x081af147…](https://hsk.blockscout.com/tx/0x081af147defe31c789c54651e8f24b6d00718e1936398c549966ea4c42e2a937) | ❌ wrong [0x345e9145…](https://hsk.blockscout.com/tx/0x345e9145087b01585ef2a3a5c05772f9905583e73d46d28f02505d86a4e5d07c) | -301526 → -301526 (0) |
+| 23 | drift | WHSK/USDT | ≥2 bps | $0.05 | [0xf9fcf47f…](https://hsk.blockscout.com/tx/0xf9fcf47f688c8352c25208bd68186e9e8986da0b172eef2872bfba21c8e2d303) | down [0x6934ea6a…](https://hsk.blockscout.com/tx/0x6934ea6a8f27c462aef01ed1b6d14fe2c093f46fcdb17065c9ed3dc64ce69529) | ❌ wrong [0x9a589650…](https://hsk.blockscout.com/tx/0x9a5896504c440944e6f874aa29d5c71f952aaa5b9d4fcd2c36927b0bdc5af14d) | -301526 → -301526 (0) |
+| 24 | loud | WETH/USDT | ≥15 bps | $0.20 | [0x33ffae14…](https://hsk.blockscout.com/tx/0x33ffae1457c5a1a5aa96a394a2a3e3fb88149aa4045e0276dcc849431524f0bb) | up [0xd2a735e4…](https://hsk.blockscout.com/tx/0xd2a735e426f05b716f11d8c5dd906acfaedf7be6cfe5dc757f551cb5f80e41d2) | ❌ wrong [0xc06ea7dc…](https://hsk.blockscout.com/tx/0xc06ea7dcf9e20442d57d276c8e251bef2d6b508a965ed16bcb6361fdc25fc3cf) | -202020 → -202020 (0) |
+| 25 | gap | WHSK/USDT | ≥7 bps | $0.10 | [0x3ddeddc0…](https://hsk.blockscout.com/tx/0x3ddeddc08a6c963d16550944c4ce37b06ece7043077018d91796766539e03ae7) | down [0x61cd1297…](https://hsk.blockscout.com/tx/0x61cd12978fa909ebd41bc7edf82b309722dda77124819ab60a928fe2dfd7127e) | ❌ wrong [0x34e71879…](https://hsk.blockscout.com/tx/0x34e718793e9faa09d0850e1240eb79ad84b25e3260c0cb02f3de887a16835336) | -301526 → -301526 (0) |
+| 26 | fade | WHSK/USDT | ≥2 bps | $0.05 | [0x53f273c8…](https://hsk.blockscout.com/tx/0x53f273c8af92a2f73c09dcd1e10eb6fa127b32bed04b28111e8992882ef5b958) | down [0x38cb9a87…](https://hsk.blockscout.com/tx/0x38cb9a87a0f4594a4d56ac0670f780aaef3797cefc87e3365d434f2774d77046) | ✅ right [0xd0674fd6…](https://hsk.blockscout.com/tx/0xd0674fd649e44701e27a40f40f4fbc5dc893b47db3a0d4b20ca0c1192f777aac) | -301526 → -301532 (-6) |
+| 27 | gap | WHSK/USDT | ≥3 bps | $0.10 | [0x2c871de9…](https://hsk.blockscout.com/tx/0x2c871de9ef4f310f7dd121477c415ff8a50d345ee57f4beccdecc520cad0b58f) | down [0xc1f274ed…](https://hsk.blockscout.com/tx/0xc1f274edee1b0a537405a01baae26eb86d87509be444fc672adb259ca684f212) | ❌ wrong [0xf11b3be3…](https://hsk.blockscout.com/tx/0xf11b3be38dc9caa36a28e471748648cd18812923ff016dc9b7610023461447b1) | -301532 → -301532 (0) |
+| 28 | drift | WHSK/USDT | ≥3 bps | $0.08 | [0x19b9605f…](https://hsk.blockscout.com/tx/0x19b9605fb67c39ed9a3c14b30aeae455ee6cbb29b788ded9e9b8102050b68fe5) | down [0x414bd9d9…](https://hsk.blockscout.com/tx/0x414bd9d9bc9696754e21f4be4e78682c7f7737993a839e9646021e60ae2faee5) | ❌ wrong [0x5a1703ea…](https://hsk.blockscout.com/tx/0x5a1703ea4c42f40b89175d4cb10bc4e8c48534dc099585d6a6ad495d27d29721) | -301532 → -301532 (0) |
+| 29 | gap | WHSK/USDT | ≥3 bps | $0.10 | [0xb7dc3861…](https://hsk.blockscout.com/tx/0xb7dc38618837fed0919e27cd17aac4d5f5dde5fcfb4ae922b605fd59ba1380b1) | down [0xba2267cc…](https://hsk.blockscout.com/tx/0xba2267cc83894d63357f3c9300a25f384f70151f4781a27175f75a24c3514558) | open | — |
+| 30 | fade | WHSK/USDT | ≥2 bps | $0.05 | [0xb4d822d1…](https://hsk.blockscout.com/tx/0xb4d822d1699c5fa0864b255facf784ce22431fb4db65a4b9b0eb86bf0625cbbe) | down [0xc502259b…](https://hsk.blockscout.com/tx/0xc502259bb82085c48cfb372f8a6b0bc5a7105e2779e20bcead5e33fd3f2c1fc4) | open | — |
+| 31 | drift | WHSK/USDT | ≥3 bps | $0.08 | [0x8aefd82d…](https://hsk.blockscout.com/tx/0x8aefd82d2d000bae62c719095f5086289582b5c0e1a5187a37842091210e8ddd) | up [0x6353625b…](https://hsk.blockscout.com/tx/0x6353625beb5036a35dc4844a4b320732c9112b72039acc1c4f22526ccee3f018) | open | — |
 
 ## Sales paid through HSP
 
@@ -49,6 +55,34 @@ Everything below is read from HSK Chain mainnet (chain 177) by `apps/desk/script
 |---|---|---|---|---|---|
 | 23 | 0 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | $0.05 | [0x0a1cbcd4…](https://sepolia.etherscan.io/tx/0x0a1cbcd44e6d31d748926b857f643df35ffdfee0900bdfc4bfc7fc124c69dacc) (chain 11155111) | [0x9c474cdd…](https://hsk.blockscout.com/tx/0x9c474cdd4a6b9e8b162a4c483b59dc8469c613c8ae2d2378e7d145c7752f99a3) |
 | 24 | 0 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | $0.20 | [0xc3ffe858…](https://sepolia.etherscan.io/tx/0xc3ffe858136a368c3bc07783ce64c81c4fe63cdb15b23b625fcf474cd985073e) (chain 11155111) | [0x82402666…](https://hsk.blockscout.com/tx/0x82402666e43aba1e30e183f72855c664e23d4ec55264fc05280c6f565ec526da) |
+| 25 | 0 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | $0.10 | [0x06d463e1…](https://sepolia.etherscan.io/tx/0x06d463e11a05bebe653ddd4014abe29ea3febcb7b5ef1eec9c1e5a5717ab5d9a) (chain 11155111) | [0x9862760e…](https://hsk.blockscout.com/tx/0x9862760e9219c20aa685c92a2e60fde5322a674c8c6a2eee7308b87a81d12472) |
+| 26 | 0 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | $0.05 | [0x84b818d1…](https://sepolia.etherscan.io/tx/0x84b818d1d2d50c4d9159d589aca13286091082d5d605a79f5afc0b890c80bb42) (chain 11155111) | [0xab45fc78…](https://hsk.blockscout.com/tx/0xab45fc7844d31464740b896bccf1849d9b7e845bd61576a59442fe6174964ed8) |
+| 27 | 0 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | $0.10 | [0xa21e96f4…](https://sepolia.etherscan.io/tx/0xa21e96f4ecda49cce6ff33eab4b3b69946ee1c92413420dda12b6f1a51a28e09) (chain 11155111) | [0xa32fa20f…](https://hsk.blockscout.com/tx/0xa32fa20fa759392e7a7b042656b4a12157f58189aaa742288aec7e7cae11c7e3) |
+| 28 | 0 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | $0.08 | [0xe6625afe…](https://sepolia.etherscan.io/tx/0xe6625afe6b51912811490c561c55c905b3a7caffba3bf82d232b0a9f7a5a6f0c) (chain 11155111) | [0xee0eb6b5…](https://hsk.blockscout.com/tx/0xee0eb6b5b4ea11c84adad55c4905dfc74c947d19107ecb5063d049cc1459af5e) |
+| 29 | 0 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | $0.10 | [0x9c40fc25…](https://sepolia.etherscan.io/tx/0x9c40fc25f8fbd034d77561b26fe731d25773c319a219b679f825080337322bc2) (chain 11155111) | [0x5a32c16f…](https://hsk.blockscout.com/tx/0x5a32c16f6cd05d2d6ccf79fc3977ac095742aa728c02cb1f79c84f9dba161a82) |
+| 30 | 0 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | $0.05 | [0x2b5f8516…](https://sepolia.etherscan.io/tx/0x2b5f851678e9af6963d579ff428aa955b0d1eeab75cea7e1c63c6ad9a8aafc4a) (chain 11155111) | [0x8abfbb9b…](https://hsk.blockscout.com/tx/0x8abfbb9baaa336478a2ea92b54968236b83ce71d176a06a52ddaa257a778b0f6) |
+| 31 | 0 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | $0.08 | [0x17f70abb…](https://sepolia.etherscan.io/tx/0x17f70abb4e3bdab85606c9bf729a5d97aad4a30974ebde918aebbb375ca7e59b) (chain 11155111) | [0xc9748808…](https://hsk.blockscout.com/tx/0xc9748808eef09ce42e494fb73bbf5b2a0f0d0aea36605a1710b996c41dbd8f75) |
+
+## Refunds paid through HSP
+
+| Call | Sale | Amount | HSP refund | Recorded on HSK | On time |
+|---|---|---|---|---|---|
+| 23 | 0 | $0.05 | [0x21acb6ea…](https://sepolia.etherscan.io/tx/0x21acb6eacbc34eeb15e0fbf3199a5d54e292e79faa89ead8b516dcd879533440) | [0xf2b11af5…](https://hsk.blockscout.com/tx/0xf2b11af528f23a604a4b5759d4c8c83c16e1246498613cb7dc2fbe4ef8077bff) | yes |
+| 25 | 0 | $0.10 | [0x4f7f9951…](https://sepolia.etherscan.io/tx/0x4f7f9951531d9af94c36d689817d3d375b609e2a5e0c185462c7bf84cccdbdb5) | [0x57879b2b…](https://hsk.blockscout.com/tx/0x57879b2b447a7a36fe24484af6c9ffc117ddfdca21a0fda92a1cf93c207cf1f1) | yes |
+| 27 | 0 | $0.10 | [0x0b2e8a4d…](https://sepolia.etherscan.io/tx/0x0b2e8a4d886e2747ca2dd2d9b74ee52ac372abeaf19708f8ea0af03571ee4f47) | [0x9459b03b…](https://hsk.blockscout.com/tx/0x9459b03b4e01454cde472522fc0b26f148f61024fd198db8c45f083f78fce803) | yes |
+| 28 | 0 | $0.08 | [0x723b04fb…](https://sepolia.etherscan.io/tx/0x723b04fbbc52ff0604642747e6d05e8114d21a22b7dc7e53b09105e0e3df2108) | [0xb0a7bb6b…](https://hsk.blockscout.com/tx/0xb0a7bb6bac078c49f6dd60ef83798ba6c03b9cabb51e7f18cd9f148509883bf8) | yes |
+
+## Slashes (bond paid to the buyer on HSK mainnet)
+
+| Call | Sale | Paid | To | Tx |
+|---|---|---|---|---|
+| 24 | 0 | $0.25 | [`0x9f4B89E04aed7cB65F477209CbA8d699aB69E216`](https://hsk.blockscout.com/address/0x9f4B89E04aed7cB65F477209CbA8d699aB69E216) | [0xd8339fec…](https://hsk.blockscout.com/tx/0xd8339fecd0eb36effe5f9297988ebfe088c27c458955951322e19f567629a00c) |
+
+## Vault trades on HSKSwap
+
+| Asset | Side | In | Out | Pool TWAP tick | Acting on call | Tx |
+|---|---|---|---|---|---|---|
+| WHSK/USDT | buy | 200000 | 2479823292216969482 | -301532 | 31 | [0x3ba637cb…](https://hsk.blockscout.com/tx/0x3ba637cbf26d39e8242be96c0de84e58884282cdd71e80050ff3aa877b28f15e) |
 
 ## Check it yourself
 
